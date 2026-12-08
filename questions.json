@@ -1,0 +1,127 @@
+{
+  "subject": "SEJ (Sejarah)",
+  "title": "Tamadun India, China & Islam",
+  "questionCount": 10,
+  "questions": [
+    {
+      "id": "sej_01",
+      "question": "Apabila berakhirnya Tamadun Indus, berlaku perubahan dalam perkembangan Tamadun India. Pusat perkembangan Tamadun India beralih ke",
+      "options": {
+        "A": "Lembah Indus",
+        "B": "Lembah Ganges",
+        "C": "Sungai Godaveri",
+        "D": "Sungai Mahanadi"
+      },
+      "answer": "B",
+      "explanation": "After the decline of the Indus Civilization, the center of Indian Civilization shifted to the fertile Ganges Valley (Lembah Ganges)."
+    },
+    {
+      "id": "sej_02",
+      "question": "Istilah berikut berkaitan dengan kerajaan Tamadun India.\n· Mahajanapada\nIstilah tersebut merujuk kepada kerajaan ______",
+      "options": {
+        "A": "Lama",
+        "B": "Kecil",
+        "C": "Besar",
+        "D": "baharu"
+      },
+      "answer": "C",
+      "explanation": "In Indian Civilization, Janapada refers to small kingdoms, whereas Mahajanapada refers to large kingdoms (kerajaan besar)."
+    },
+    {
+      "id": "sej_03",
+      "question": "Pada zaman Dinasti Qin, Pendidikan memberi penekanan kepada",
+      "options": {
+        "A": "nilai moral",
+        "B": "keagamaan",
+        "C": "kemahiran teknikal",
+        "D": "pemahaman undang-undang"
+      },
+      "answer": "C",
+      "explanation": "During the Qin Dynasty, education emphasized practical and technical skills (kemahiran teknikal) to support state administration and warfare."
+    },
+    {
+      "id": "sej_04",
+      "question": "Apakah kerajaan yang muncul sebagai kuasa penting di timur laut India antara tahun 540 SM hingga 490 SM?",
+      "options": {
+        "A": "Gupta",
+        "B": "Magadha",
+        "C": "Maurya",
+        "D": "Nanda"
+      },
+      "answer": "B",
+      "explanation": "Magadha emerged as a major power in northeastern India between 540 BCE and 490 BCE."
+    },
+    {
+      "id": "sej_05",
+      "question": "Apakah sumbangan penting Maharaja Shi Huangdi terhadap China?",
+      "options": {
+        "A": "Mengasaskan Dinasti Han",
+        "B": "Menyatukan China",
+        "C": "Membuka Laluan Sutera",
+        "D": "Mencipta kertas"
+      },
+      "answer": "B",
+      "explanation": "Emperor Shi Huangdi unified the warring states of China under one centralized Qin Dynasty."
+    },
+    {
+      "id": "sej_06",
+      "question": "Apakah maksud perkataan “jahala” yang menjadi asal perkataan Jahiliah?",
+      "options": {
+        "A": "Berani",
+        "B": "Jahil",
+        "C": "Bijaksana",
+        "D": "Mulia"
+      },
+      "answer": "B",
+      "explanation": "The Arabic word 'jahala' means ignorant or lacking knowledge/guidance (jahil)."
+    },
+    {
+      "id": "sej_07",
+      "question": "Apakah sistem masyarakat yang diamalkan oleh masyarakat Arab sebelum kedatangan Islam?",
+      "options": {
+        "A": "Sistem feudal",
+        "B": "Sistem demokrasi",
+        "C": "Sistem kabilah",
+        "D": "Sistem kesultanan"
+      },
+      "answer": "C",
+      "explanation": "Pre-Islamic Arab society practiced the tribal/clan system (sistem kabilah)."
+    },
+    {
+      "id": "sej_08",
+      "question": "Siapakah yang mengetuai sesebuah kabilah dalam masyarakat Arab Jahiliah?",
+      "options": {
+        "A": "Khalifah",
+        "B": "Syeikh",
+        "C": "Imam",
+        "D": "Gabenor"
+      },
+      "answer": "B",
+      "explanation": "Each tribe (kabilah) was led by a chief known as a Syeikh."
+    },
+    {
+      "id": "sej_09",
+      "question": "Apakah agama yang diamalkan oleh masyarakat Arab Jahiliah yang menyembah berhala?",
+      "options": {
+        "A": "Majusi",
+        "B": "Yahudi",
+        "C": "Nasrani",
+        "D": "Wathani"
+      },
+      "answer": "D",
+      "explanation": "Wathani refers to the idol-worshipping religion practiced by pre-Islamic Arabs."
+    },
+    {
+      "id": "sej_10",
+      "question": "Apakah seni bina masjid yang terawal dihasilkan oleh Tamadun Islam?",
+      "options": {
+        "A": "Masjid Madinah",
+        "B": "Masjid Haram",
+        "C": "Masjid Kaherah",
+        "D": "Masjid Quba’"
+      },
+      "answer": "D",
+      "explanation": "Masjid Quba' is the earliest mosque built in Islamic Civilization."
+    }
+  ]
+}

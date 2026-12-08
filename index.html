@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Angler</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Startup Loading Overlay: Quiz Angler -->
+  <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+    <div class="loading-card">
+      <h1 class="loading-title">Quiz Angler</h1>
+
+      <div class="loading-track-wrap">
+        <div id="loading-boat" class="loading-boat" style="left: 0%;">
+          <img src="PIC/boat-wooden-v1.png" alt="" class="lb-boat-back" />
+          <img src="PIC/angler/angler-seated-v1.png" alt="" class="lb-angler" />
+          <img src="PIC/boat-wooden-v1-front.png" alt="" class="lb-boat-front" />
+        </div>
+        <div class="loading-bar-bg">
+          <div id="loading-bar-fill" class="loading-bar-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div id="loading-percent" class="loading-percent">Loading... 0%</div>
+      <button id="start-game-btn" class="primary-btn start-game-btn hidden">▶ Start Fishing!</button>
+    </div>
+  </div>
+
+  <div class="game-shell">
+    <!-- Top: Question & Control Panel (25% - 30% height) -->
+    <header class="top-panel">
+      <div class="status-bar">
+        <div class="status-left">
+          <span id="subject-badge" class="pill subject">SEJ (Sejarah)</span>
+          <span id="progress-text" class="pill">Question 1 / 10</span>
+          <span id="timer-pill" class="pill timer">⏱ <span id="timer-text">02:00</span></span>
+          <span id="frenzy-badge" class="pill frenzy hidden">🔥 FRENZY</span>
+        </div>
+        <div class="status-right">
+          <span id="score-pill" class="pill score">Score: <span id="score-text">0</span></span>
+          <span id="combo-text" class="pill combo">Combo x0</span>
+          <button id="mute-btn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        </div>
+      </div>
+
+      <div class="question-box">
+        <div id="question-text" class="question-text">Loading question...</div>
+      </div>
+
+      <div class="controls-row">
+        <div id="options-grid" class="options-grid"></div>
+
+        <div id="powerup-bar" class="powerup-bar" aria-label="Collected Power-ups">
+          <button id="powerup-freeze-fish" class="powerup-btn hidden" title="Freeze all fish for 5 seconds">
+            <span class="powerup-label"><img src="PIC/item-freeze-fish.png" alt="" class="powerup-icon" />Freeze Fish</span>
+            <span class="powerup-count">x<strong id="count-freeze-fish">0</strong></span>
+          </button>
+          <button id="powerup-freeze-time" class="powerup-btn hidden" title="Freeze countdown timer for 8 seconds">
+            <span class="powerup-label"><img src="PIC/item-freeze-time.png" alt="" class="powerup-icon" />Freeze Time</span>
+            <span class="powerup-count">x<strong id="count-freeze-time">0</strong></span>
+          </button>
+          <button id="powerup-aim" class="powerup-btn hidden" title="Show aiming guide for 8 seconds">
+            <span class="powerup-label"><img src="PIC/item-aim-anchor.png" alt="" class="powerup-icon" />Aim Line</span>
+            <span class="powerup-count">x<strong id="count-aim">0</strong></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bottom: Fishing Water Stage (70% - 75% height) -->
+    <main class="water-stage">
+      <canvas id="fishing-canvas"></canvas>
+      <div id="feedback-toast" class="feedback-toast"></div>
+      <div class="controls-hint">Click anywhere or press Space / Down Arrow to cast hook</div>
+    </main>
+  </div>
+
+  <!-- End-of-Game Summary & Mistake Review Modal -->
+  <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div id="result-stars" class="result-stars">★★★</div>
+        <h2 id="result-title">Quiz Complete!</h2>
+        <div id="result-subtitle" class="result-subtitle">Time Used: 00:00</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Final Score</div>
+          <div id="result-score" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Completed</div>
+          <div id="result-completed" class="stat-value">0 / 10</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">First-Try Accuracy</div>
+          <div id="result-accuracy" class="stat-value">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Max Combo</div>
+          <div id="result-max-combo" class="stat-value">0</div>
+        </div>
+      </div>
+
+      <div class="mistake-section-title">Mistake Review</div>
+      <div id="mistake-list" class="mistake-list"></div>
+
+      <div class="modal-actions">
+        <button id="replay-btn" class="primary-btn">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

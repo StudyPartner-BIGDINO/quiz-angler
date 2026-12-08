@@ -1,0 +1,19 @@
+{
+  "bgmNormal": "bgm-normal.mp3",
+  "cast": "sfx-cast.mp3",
+  "hookHit": "sfx-hook-hit.mp3",
+  "reel": "sfx-reel.mp3",
+  "seaweed": "sfx-seaweed.mp3",
+  "correct": "sfx-correct.mp3",
+  "combo": "sfx-combo.mp3",
+  "wrong": "sfx-wrong.mp3",
+  "chest": "sfx-chest.mp3",
+  "starfish": "sfx-starfish.mp3",
+  "wave": "sfx-wave.mp3",
+  "powerupCollect": "sfx-powerup-collect.mp3",
+  "freezeFish": "sfx-freeze-fish.mp3",
+  "freezeTime": "sfx-freeze-time.mp3",
+  "aimLine": "sfx-aim-line.mp3",
+  "countdownTick": "sfx-countdown-tick.mp3",
+  "finish": "sfx-finish.mp3"
+}

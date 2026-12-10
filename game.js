@@ -3396,7 +3396,8 @@
 
       const showStartButton = () => {
         this._startTriggered = false;
-        if (this.dom.loadingBoat) this.dom.loadingBoat.style.left = "100%";
+        // Center the rowing boat neatly inside the card once loading completes
+        if (this.dom.loadingBoat) this.dom.loadingBoat.style.left = "50%";
         if (this.dom.loadingBarFill) this.dom.loadingBarFill.style.width = "100%";
         if (this.dom.loadingPercent) this.dom.loadingPercent.classList.add("hidden");
         if (this.dom.homeActions) {
@@ -3417,7 +3418,8 @@
           return;
         }
         const pct = Math.min(99, Math.round(displayPct * 100));
-        if (this.dom.loadingBoat) this.dom.loadingBoat.style.left = `${pct}%`;
+        // Keep boat neatly inside the card edges (8% to 92%) while loading
+        if (this.dom.loadingBoat) this.dom.loadingBoat.style.left = `${8 + pct * 0.84}%`;
         if (this.dom.loadingBarFill) this.dom.loadingBarFill.style.width = `${pct}%`;
         if (this.dom.loadingPercent) this.dom.loadingPercent.textContent = `Loading... ${pct}%`;
         requestAnimationFrame(tick);

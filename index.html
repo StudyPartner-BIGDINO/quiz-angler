@@ -7,10 +7,23 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Startup Loading Overlay: Quiz Angler -->
+  <!-- Startup Home & Loading Overlay: Quiz Angler -->
   <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+    <div class="home-bg-scene" aria-hidden="true">
+      <div class="home-sunbeams"></div>
+      <div class="home-fish home-fish-1"></div>
+      <div class="home-fish home-fish-2"></div>
+      <div class="home-fish home-fish-3"></div>
+      <div class="home-bubbles">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
     <div class="loading-card">
-      <h1 class="loading-title">Quiz Angler</h1>
+      <div class="home-emblem">
+        <span class="home-kicker">🎣 CAST · CATCH · MASTER</span>
+        <h1 class="loading-title">Quiz Angler</h1>
+      </div>
 
       <div class="loading-track-wrap">
         <div id="loading-boat" class="loading-boat" style="left: 0%;">
@@ -24,12 +37,15 @@
       </div>
 
       <div id="loading-percent" class="loading-percent">Loading... 0%</div>
-      <button id="start-game-btn" class="primary-btn start-game-btn hidden">▶ Start Fishing!</button>
+      <div id="home-actions" class="home-actions hidden">
+        <button id="start-game-btn" class="primary-btn start-game-btn">▶ Start Fishing!</button>
+        <button id="home-tutorial-btn" class="secondary-btn home-tutorial-btn">❓ How to Play</button>
+      </div>
     </div>
   </div>
 
   <div class="game-shell">
-    <!-- Top: Question & Control Panel (25% - 30% height) -->
+    <!-- Top: Fixed-Height Question & Options Panel -->
     <header class="top-panel">
       <div class="status-bar">
         <div class="status-left">
@@ -40,7 +56,7 @@
         </div>
         <div class="status-right">
           <span id="score-pill" class="pill score">Score: <span id="score-text">0</span></span>
-          <span id="combo-text" class="pill combo">Combo x0</span>
+          <button id="help-btn" class="icon-btn" title="How to Play" aria-label="How to Play">❓</button>
           <button id="mute-btn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
         </div>
       </div>
@@ -51,30 +67,82 @@
 
       <div class="controls-row">
         <div id="options-grid" class="options-grid"></div>
-
-        <div id="powerup-bar" class="powerup-bar" aria-label="Collected Power-ups">
-          <button id="powerup-freeze-fish" class="powerup-btn hidden" title="Freeze all fish for 5 seconds">
-            <span class="powerup-label"><img src="PIC/item-freeze-fish.png" alt="" class="powerup-icon" />Freeze Fish</span>
-            <span class="powerup-count">x<strong id="count-freeze-fish">0</strong></span>
-          </button>
-          <button id="powerup-freeze-time" class="powerup-btn hidden" title="Freeze countdown timer for 8 seconds">
-            <span class="powerup-label"><img src="PIC/item-freeze-time.png" alt="" class="powerup-icon" />Freeze Time</span>
-            <span class="powerup-count">x<strong id="count-freeze-time">0</strong></span>
-          </button>
-          <button id="powerup-aim" class="powerup-btn hidden" title="Show aiming guide for 8 seconds">
-            <span class="powerup-label"><img src="PIC/item-aim-anchor.png" alt="" class="powerup-icon" />Aim Line</span>
-            <span class="powerup-count">x<strong id="count-aim">0</strong></span>
-          </button>
-        </div>
       </div>
     </header>
 
-    <!-- Bottom: Fishing Water Stage (70% - 75% height) -->
+    <!-- Bottom: Fixed-Ratio Fishing Water Stage -->
     <main class="water-stage">
       <canvas id="fishing-canvas"></canvas>
+
+      <!-- Floating Power-ups Bar (Top-Right of Water Stage, symmetric with Top-Left Combo) -->
+      <div id="powerup-bar" class="powerup-bar floating-powerups" aria-label="Collected Power-ups">
+        <button id="powerup-freeze-fish" class="powerup-btn hidden" title="Freeze all fish for 5 seconds">
+          <span class="powerup-label"><img src="PIC/item-freeze-fish.png" alt="" class="powerup-icon" />Freeze Fish</span>
+          <span class="powerup-count">x<strong id="count-freeze-fish">0</strong></span>
+        </button>
+        <button id="powerup-freeze-time" class="powerup-btn hidden" title="Freeze countdown timer for 8 seconds">
+          <span class="powerup-label"><img src="PIC/item-freeze-time.png" alt="" class="powerup-icon" />Freeze Time</span>
+          <span class="powerup-count">x<strong id="count-freeze-time">0</strong></span>
+        </button>
+        <button id="powerup-aim" class="powerup-btn hidden" title="Show aiming guide for 8 seconds">
+          <span class="powerup-label"><img src="PIC/item-aim-anchor.png" alt="" class="powerup-icon" />Aim Line</span>
+          <span class="powerup-count">x<strong id="count-aim">0</strong></span>
+        </button>
+      </div>
+
       <div id="feedback-toast" class="feedback-toast"></div>
       <div class="controls-hint">Click anywhere or press Space / Down Arrow to cast hook</div>
     </main>
+  </div>
+
+  <!-- 3-Step Illustrated Tutorial Modal -->
+  <div id="tutorial-modal" class="modal-backdrop tutorial-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="modal-card tutorial-card">
+      <div class="modal-header">
+        <h2 id="tutorial-title">🎣 How to Play</h2>
+        <div class="result-subtitle">3 quick steps to become a Quiz Angler!</div>
+      </div>
+
+      <div class="tutorial-steps">
+        <div class="tutorial-step">
+          <div class="step-num">1</div>
+          <div class="step-visual">
+            <span class="mini-badge opt-a">A</span>
+            <span class="mini-badge opt-b">B</span>
+            <span class="mini-badge opt-c">C</span>
+            <span class="mini-badge opt-d">D</span>
+          </div>
+          <div class="step-title">Read &amp; Spot the Fish</div>
+          <p class="step-desc">Read the question at the top and spot the swimming fish carrying the matching <strong>A / B / C / D</strong> badge.</p>
+        </div>
+
+        <div class="tutorial-step">
+          <div class="step-num">2</div>
+          <div class="step-visual">
+            <span class="step-emoji">🎯</span>
+            <span class="step-key">SPACE / CLICK</span>
+          </div>
+          <div class="step-title">Cast Hook &amp; Avoid Traps</div>
+          <p class="step-desc">Click anywhere or press <strong>Space / ↓</strong> to cast. Watch out for heavy <strong>seaweed</strong> and unlettered <strong>decoy fish</strong>!</p>
+        </div>
+
+        <div class="tutorial-step">
+          <div class="step-num">3</div>
+          <div class="step-visual step-icons">
+            <img src="PIC/treasure-chest-closed-v1.png" alt="Treasure Chest" />
+            <img src="PIC/item-freeze-fish.png" alt="Freeze Fish" />
+            <img src="PIC/item-freeze-time.png" alt="Freeze Time" />
+            <img src="PIC/item-aim-anchor.png" alt="Aim Line" />
+          </div>
+          <div class="step-title">Collect Items &amp; Combos</div>
+          <p class="step-desc">Hook <strong>chests (+20s)</strong>, <strong>starfish (+150)</strong> &amp; <strong>power-ups</strong> (click top-right to use). Chain correct catches for huge <strong>Combo</strong> bonuses!</p>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="tutorial-close-btn" class="primary-btn">Got it! Let's Fish!</button>
+      </div>
+    </div>
   </div>
 
   <!-- End-of-Game Summary & Mistake Review Modal -->

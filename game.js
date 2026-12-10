@@ -1173,7 +1173,7 @@
         originY: 85,
         angle: 0,
         swingDir: 1,
-        swingSpeed: 1.55,
+        swingSpeed: 0.95,
         maxAngle: Math.PI * 0.4,
         length: 70,
         baseLength: 70,
@@ -1191,11 +1191,13 @@
       this.floatingTexts = [];
       this.bubbles = [];
 
+      this.paused = false;
       this.freezeTimer = 0;
       this.timeFreezeTimer = 0;
       this.timeFreezeDuration = 8;
       this.aimTimer = 0;
       this.celebration = null;
+      this.persistentCombo = { count: 0, state: "HIDDEN", pulseT: 0, breakT: 0 };
       this.waveTransition = null;
       this.currentQuestion = null;
 
@@ -1505,11 +1507,39 @@
       };
     }
 
-    loadQuestion(question, isFrenzy = false) {
+    setPaused(paused) {
+      this.paused = Boolean(paused);
+    }
+
+    resetCombo() {
+      this.persistentCombo = { count: 0, state: "HIDDEN", pulseT: 0, breakT: 0 };
+    }
+
+    breakCombo() {
+      if (this.persistentCombo && this.persistentCombo.state === "ACTIVE" && this.persistentCombo.count >= 2) {
+        this.persistentCombo.state = "BREAKING";
+        this.persistentCombo.breakT = 0;
+      } else {
+        this.resetCombo();
+      }
+    }
+
+    _comboDockPos(w) {
+      return {
+        x: clamp(w * 0.02, 16, 26),
+        y: 34
+      };
+    }
+
+    loadQuestion(question, isFrenzy = false, questionIndex = 0, totalQuestions = 10) {
       this.currentQuestion = question;
       this.isFrenzy = Boolean(isFrenzy);
       this.state = "PLAYING";
       this.anglerAnim = null;
+
+      // Progressive hook swing speed: starts comfortable (0.95 rad/s) and caps at 1.55 rad/s in late stages
+      const progress = totalQuestions > 1 ? clamp(questionIndex / (totalQuestions - 1), 0, 1) : 1;
+      this.hook.swingSpeed = clamp(0.95 + Math.min(1, progress / 0.72) * 0.6, 0.95, 1.55);
 
       this.hook.state = "SWINGING";
       this.hook.length = this.hook.baseLength;
@@ -1863,12 +1893,18 @@
               ? `COMBO x${combo}!`
               : "CORRECT!";
 
+      // Hide previous docked combo while the new upgraded combo bursts in center & flies back to dock
+      if (isCombo && this.persistentCombo) {
+        this.persistentCombo.state = "HIDDEN";
+      }
+
       this.celebration = {
         t: 0,
-        duration: isCombo ? 1.35 : 1.2,
+        duration: isCombo ? 1.38 : 1.15,
         points,
         combo,
         isCombo,
+        docked: false,
         title: tierLabel,
         sub: isCombo ? `🔥 CORRECT!  +${points} PTS!` : `+${points} PTS!`,
         gradTop: isCombo ? "#FFFFFF" : "#FEF08A",
@@ -1954,6 +1990,7 @@
     }
 
     update(dt) {
+      if (this.paused) return;
       this.elapsedTime += dt;
       this.bob = Math.sin(this.elapsedTime * 2.2) * 2;
       this.lighting.update(dt, this.width, this.height, this.surfaceY, this._sunScreenPos().x);
@@ -1990,7 +2027,26 @@
       if (this.celebration) {
         this.celebration.t += dt;
         if (this.celebration.t >= this.celebration.duration) {
+          if (this.celebration.isCombo && this.celebration.combo >= 2) {
+            this.persistentCombo = {
+              count: this.celebration.combo,
+              state: "ACTIVE",
+              pulseT: 0.42,
+              breakT: 0
+            };
+          }
           this.celebration = null;
+        }
+      }
+
+      if (this.persistentCombo) {
+        if (this.persistentCombo.state === "ACTIVE" && this.persistentCombo.pulseT > 0) {
+          this.persistentCombo.pulseT = Math.max(0, this.persistentCombo.pulseT - dt);
+        } else if (this.persistentCombo.state === "BREAKING") {
+          this.persistentCombo.breakT += dt;
+          if (this.persistentCombo.breakT >= 0.38) {
+            this.resetCombo();
+          }
         }
       }
 
@@ -2200,6 +2256,7 @@
       this._drawCelebration(ctx, w, h);
       this._drawFloatingTexts(ctx);
       this._drawWaveTransition(ctx, w, h);
+      this._drawPersistentCombo(ctx, w, h);
     }
 
     _sunScreenPos() {
@@ -2905,10 +2962,26 @@
         ctx.restore();
       }
 
-      // 3) Giant elastic title + sub-line (extra bold & comic-tilted on Combo!)
-      ctx.scale(scale, scale);
+      // 3) Giant elastic title + sub-line (on Combo, bursts center then shrinks 50% & flies to top-left dock!)
+      const flyStart = 0.56;
+      const isFlying = c.isCombo && p > flyStart;
+      const flyRaw = isFlying ? clamp((p - flyStart) / (1 - flyStart), 0, 1) : 0;
+      const flyEase = flyRaw < 0.5
+        ? 2 * flyRaw * flyRaw
+        : 1 - Math.pow(-2 * flyRaw + 2, 2) / 2;
+
+      const dock = this._comboDockPos(w);
+      const drawX = isFlying ? (dock.x + 90 - cx) * flyEase : 0;
+      const drawY = isFlying ? (dock.y - cy) * flyEase - Math.sin(flyRaw * Math.PI) * 34 : 0;
+      const finalScale = isFlying ? scale * (1 - 0.52 * flyEase) : scale;
+      const subAlpha = isFlying ? Math.max(0, 1 - flyRaw * 2.4) : 1;
+
+      ctx.save();
+      if (c.isCombo) ctx.globalAlpha = 1; // Keep flying Combo fully opaque until it docks!
+      ctx.translate(drawX, drawY);
+      ctx.scale(finalScale, finalScale);
       if (c.isCombo) {
-        ctx.rotate(Math.sin(c.t * 10) * 0.045 - 0.03);
+        ctx.rotate((Math.sin(c.t * 10) * 0.045 - 0.03) * (1 - flyEase));
       }
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -2932,13 +3005,101 @@
       ctx.fillStyle = textGrad;
       ctx.fillText(title, 0, -12);
 
-      const subSize = Math.round(clamp(w * 0.028, 20, 28));
-      ctx.font = `900 ${subSize}px 'Segoe UI', system-ui, sans-serif`;
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = "#0F172A";
-      ctx.strokeText(subText, 0, titleSize * 0.55);
-      ctx.fillStyle = "#FACC15";
-      ctx.fillText(subText, 0, titleSize * 0.55);
+      if (subAlpha > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = (c.isCombo ? subAlpha : alpha);
+        const subSize = Math.round(clamp(w * 0.028, 20, 28));
+        ctx.font = `900 ${subSize}px 'Segoe UI', system-ui, sans-serif`;
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#0F172A";
+        ctx.strokeText(subText, 0, titleSize * 0.55);
+        ctx.fillStyle = "#FACC15";
+        ctx.fillText(subText, 0, titleSize * 0.55);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    /** Persistent top-left Combo badge inside the water stage (stays lit until combo breaks). */
+    _drawPersistentCombo(ctx, w) {
+      const pc = this.persistentCombo;
+      if (!pc || pc.state === "HIDDEN" || pc.count < 2) return;
+
+      const dock = this._comboDockPos(w);
+      const t = this.elapsedTime;
+      const isBreaking = pc.state === "BREAKING";
+      const bp = isBreaking ? clamp(pc.breakT / 0.38, 0, 1) : 0;
+
+      const bounce = pc.pulseT > 0 ? 1 + Math.sin((pc.pulseT / 0.42) * Math.PI) * 0.24 : 1;
+      const breathe = 1 + Math.sin(t * 4.5) * 0.035;
+      const scale = (isBreaking ? 1 - bp * 0.35 : bounce * breathe);
+      const alpha = isBreaking ? Math.max(0, 1 - bp) : 1;
+      const offsetY = isBreaking ? bp * 26 : Math.sin(t * 3.2) * 2.5;
+
+      const label =
+        pc.count >= 5
+          ? `👑 UNSTOPPABLE x${pc.count}`
+          : pc.count >= 3
+            ? `⚡ SUPER COMBO x${pc.count}`
+            : `🔥 COMBO x${pc.count}`;
+
+      const fontSize = Math.round(clamp(w * 0.02, 16, 22));
+      ctx.font = `900 italic ${fontSize}px 'Segoe UI', system-ui, sans-serif`;
+      const textW = ctx.measureText(label).width;
+      const pillW = textW + 28;
+      const pillH = fontSize + 16;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      // Anchor smoothly from top-left margin so long labels never clip the left edge
+      ctx.translate(dock.x + pillW / 2, dock.y + offsetY);
+      ctx.scale(scale, scale);
+      if (isBreaking) {
+        ctx.rotate(bp * -0.25);
+      } else {
+        ctx.rotate(-0.025 + Math.sin(t * 3.8) * 0.015);
+      }
+
+      // Glowing flame pill backdrop so it reads crisply over the bright sky
+      const bgGrad = ctx.createLinearGradient(-pillW / 2, -pillH / 2, pillW / 2, pillH / 2);
+      bgGrad.addColorStop(0, "rgba(190, 24, 93, 0.92)");
+      bgGrad.addColorStop(0.5, "rgba(234, 88, 12, 0.92)");
+      bgGrad.addColorStop(1, "rgba(202, 138, 4, 0.92)");
+
+      ctx.shadowColor = "rgba(255, 42, 133, 0.72)";
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = bgGrad;
+      ctx.beginPath();
+      ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 999);
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#FEF08A";
+      ctx.stroke();
+
+      // Glossy top highlight strip
+      ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
+      ctx.beginPath();
+      ctx.roundRect(-pillW / 2 + 6, -pillH / 2 + 3, pillW - 12, pillH * 0.36, 999);
+      ctx.fill();
+
+      // Vivid outlined combo text
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = "#701A75";
+      ctx.strokeText(label, 0, 1);
+
+      const textGrad = ctx.createLinearGradient(0, -fontSize / 2, 0, fontSize / 2);
+      textGrad.addColorStop(0, "#FFFFFF");
+      textGrad.addColorStop(0.55, "#FEF08A");
+      textGrad.addColorStop(1, "#FDBA74");
+      ctx.fillStyle = textGrad;
+      ctx.fillText(label, 0, 1);
 
       ctx.restore();
     }
@@ -3104,6 +3265,8 @@
     totalSeconds: 0,
     timerInterval: null,
     isRunning: false,
+    isPaused: false,
+    _tutorialFromHome: false,
 
     mistakeMap: new Map(),
     currentQuestionHasMistake: false,
@@ -3166,16 +3329,29 @@
         this.engine.freezeTimer = 0;
         this.engine.timeFreezeTimer = 0;
         this.engine.aimTimer = 0;
+        this.engine.resetCombo();
+        this.engine.setPaused(false);
         this.engine.resize();
         this.engine.startLoop();
 
         this.isRunning = true;
+        this.isPaused = false;
         this.sound.setBgmFrozen(false);
         this.sound.startBgm("normal");
         this._startTimer();
         this._loadCurrentQuestion();
         this._renderStatus();
         this._renderPowerups();
+
+        // Auto-show 3-step tutorial once for first-time players (pausing countdown until dismissed)
+        try {
+          if (!localStorage.getItem("quiz_angler_tutorial_seen")) {
+            localStorage.setItem("quiz_angler_tutorial_seen", "1");
+            this.openTutorial(false);
+          }
+        } catch (_err) {
+          // Ignore storage restrictions in private iframes
+        }
       };
 
       if (this.assets.loaded) {
@@ -3195,7 +3371,7 @@
       let assetsDone = false;
       let displayPct = 0;
 
-      if (this.dom.startGameBtn) this.dom.startGameBtn.classList.add("hidden");
+      if (this.dom.homeActions) this.dom.homeActions.classList.add("hidden");
       if (this.dom.loadingPercent) this.dom.loadingPercent.classList.remove("hidden");
 
       const enterGame = () => {
@@ -3210,6 +3386,8 @@
       };
 
       const onReadyKey = (e) => {
+        // Do not start game while tutorial modal is open over the home screen
+        if (this.dom.tutorialModal && !this.dom.tutorialModal.classList.contains("hidden")) return;
         if (e.code === "Space" || e.code === "Enter") {
           e.preventDefault();
           enterGame();
@@ -3221,9 +3399,9 @@
         if (this.dom.loadingBoat) this.dom.loadingBoat.style.left = "100%";
         if (this.dom.loadingBarFill) this.dom.loadingBarFill.style.width = "100%";
         if (this.dom.loadingPercent) this.dom.loadingPercent.classList.add("hidden");
-        if (this.dom.startGameBtn) {
-          this.dom.startGameBtn.classList.remove("hidden");
-          this.dom.startGameBtn.onclick = enterGame;
+        if (this.dom.homeActions) {
+          this.dom.homeActions.classList.remove("hidden");
+          if (this.dom.startGameBtn) this.dom.startGameBtn.onclick = enterGame;
           global.addEventListener("keydown", onReadyKey);
         } else {
           enterGame();
@@ -3279,7 +3457,9 @@
         loadingBoat: document.getElementById("loading-boat"),
         loadingBarFill: document.getElementById("loading-bar-fill"),
         loadingPercent: document.getElementById("loading-percent"),
+        homeActions: document.getElementById("home-actions"),
         startGameBtn: document.getElementById("start-game-btn"),
+        homeTutorialBtn: document.getElementById("home-tutorial-btn"),
         subjectBadge: document.getElementById("subject-badge"),
         progressText: document.getElementById("progress-text"),
         timerPill: document.getElementById("timer-pill"),
@@ -3287,8 +3467,10 @@
         frenzyBadge: document.getElementById("frenzy-badge"),
         scorePill: document.getElementById("score-pill"),
         scoreText: document.getElementById("score-text"),
-        comboText: document.getElementById("combo-text"),
+        helpBtn: document.getElementById("help-btn"),
         muteBtn: document.getElementById("mute-btn"),
+        tutorialModal: document.getElementById("tutorial-modal"),
+        tutorialCloseBtn: document.getElementById("tutorial-close-btn"),
         questionText: document.getElementById("question-text"),
         optionsGrid: document.getElementById("options-grid"),
         btnFreezeFish: document.getElementById("powerup-freeze-fish"),
@@ -3312,11 +3494,56 @@
       };
     },
 
+    openTutorial: function (fromHome = false) {
+      this._tutorialFromHome = Boolean(fromHome);
+      if (this.dom.tutorialModal) {
+        this.dom.tutorialModal.classList.remove("hidden");
+      }
+      if (!fromHome && this.isRunning) {
+        this.isPaused = true;
+        if (this.engine) this.engine.setPaused(true);
+      }
+      try {
+        localStorage.setItem("quiz_angler_tutorial_seen", "1");
+      } catch (_err) {
+        // Ignore storage restrictions
+      }
+    },
+
+    closeTutorial: function () {
+      if (this.dom.tutorialModal) {
+        this.dom.tutorialModal.classList.add("hidden");
+      }
+      if (!this._tutorialFromHome && this.isRunning) {
+        this.isPaused = false;
+        if (this.engine) this.engine.setPaused(false);
+      }
+      this._tutorialFromHome = false;
+    },
+
     _bindEvents: function () {
       if (this.dom.canvas) {
         this.dom.canvas.onclick = () => {
           this.sound.unlock();
-          if (this.isRunning && this.engine) this.engine.launchHook();
+          if (this.isRunning && !this.isPaused && this.engine) this.engine.launchHook();
+        };
+      }
+      if (this.dom.helpBtn) {
+        this.dom.helpBtn.onclick = () => {
+          this.sound.unlock();
+          this.openTutorial(false);
+        };
+      }
+      if (this.dom.homeTutorialBtn) {
+        this.dom.homeTutorialBtn.onclick = () => {
+          this.sound.unlock();
+          this.openTutorial(true);
+        };
+      }
+      if (this.dom.tutorialCloseBtn) {
+        this.dom.tutorialCloseBtn.onclick = () => {
+          this.sound.unlock();
+          this.closeTutorial();
         };
       }
       if (this.dom.muteBtn) {
@@ -3333,7 +3560,16 @@
 
       if (!this._eventsBound) {
         global.addEventListener("keydown", (e) => {
-          if (!this.isRunning || !this.engine) return;
+          // Allow dismissing tutorial modal with Space / Enter / Escape
+          if (this.dom.tutorialModal && !this.dom.tutorialModal.classList.contains("hidden")) {
+            if (e.code === "Space" || e.code === "Enter" || e.code === "Escape") {
+              e.preventDefault();
+              this.sound.unlock();
+              this.closeTutorial();
+            }
+            return;
+          }
+          if (!this.isRunning || this.isPaused || !this.engine) return;
           if (e.code === "Space" || e.code === "ArrowDown") {
             e.preventDefault();
             this.sound.unlock();
@@ -3350,7 +3586,7 @@
     _startTimer: function () {
       this._stopTimer();
       this.timerInterval = setInterval(() => {
-        if (!this.isRunning) return;
+        if (!this.isRunning || this.isPaused) return;
         this.totalSeconds += 1;
         // Pause countdown while Freeze Time power-up is active
         if (this.engine && this.engine.timeFreezeTimer > 0) {
@@ -3407,9 +3643,7 @@
 
       this._renderOptions(q);
       this._renderStatus();
-      // Re-measure water stage AFTER question & options render so canvas never overflows bottom
-      this.engine.resize();
-      this.engine.loadQuestion(q, isFrenzy);
+      this.engine.loadQuestion(q, isFrenzy, this.currentIndex, this.questions.length);
 
       if (this.currentIndex === 3) {
         this.sound.setBgmMode("frenzy");
@@ -3517,11 +3751,11 @@
       this.powerups[subType] = (this.powerups[subType] || 0) + 1;
       this._renderPowerups();
       this.engine.addFloatingText(pos.x, pos.y, `${meta.icon} +1 ${meta.name}!`, "#7DD3FC");
-      this._showToast(`${meta.icon} Saved ${meta.name} to top bar — click to use!`, "bonus");
+      this._showToast(`${meta.icon} Saved ${meta.name} to top-right — click to use!`, "bonus");
     },
 
     usePowerup: function (type) {
-      if (!this.isRunning || !this.engine || this.engine.state !== "PLAYING") return;
+      if (!this.isRunning || this.isPaused || !this.engine || this.engine.state !== "PLAYING") return;
       if ((this.powerups[type] || 0) <= 0) return;
 
       this.powerups[type] -= 1;
@@ -3572,6 +3806,7 @@
       // Frenzy Mode decoy fish (no letter): -10 pts, combo reset, removed from water
       if (fish.isDecoy) {
         this.combo = 0;
+        this.engine.breakCombo();
         this.score = Math.max(0, this.score - 10);
         this.engine.playAnglerAnim("sad");
         this.sound.playWrong();
@@ -3638,6 +3873,7 @@
       } else {
         this.currentQuestionHasMistake = true;
         this.combo = 0;
+        this.engine.breakCombo();
         this.score = Math.max(0, this.score - 20);
         this.engine.playAnglerAnim("sad");
 

@@ -819,6 +819,121 @@ body {
   50% { opacity: 1; transform: translateX(-50%) scale(1.06); }
 }
 
+/* Gently drifting sunlit clouds in upper sky */
+.home-clouds {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cloud-puff {
+  position: absolute;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.55) 0%, rgba(224, 242, 254, 0.22) 55%, transparent 78%);
+  filter: blur(2px);
+}
+
+.cloud-puff.c1 {
+  top: 12%;
+  left: -22%;
+  width: 240px;
+  height: 62px;
+  animation: cloudDrift 34s linear infinite;
+}
+
+.cloud-puff.c2 {
+  top: 38%;
+  left: -18%;
+  width: 170px;
+  height: 44px;
+  animation: cloudDrift 26s linear infinite 9s;
+}
+
+.cloud-puff.c3 {
+  top: 18%;
+  left: -25%;
+  width: 280px;
+  height: 70px;
+  animation: cloudDrift 42s linear infinite 18s;
+}
+
+@keyframes cloudDrift {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8% { opacity: 0.9; }
+  92% { opacity: 0.85; }
+  100% { transform: translate3d(135vw, 0, 0); opacity: 0; }
+}
+
+/* Animated rolling ocean surface waves along the horizon */
+.home-waves {
+  position: absolute;
+  top: 17.5%;
+  left: 0;
+  right: 0;
+  height: 11%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wave-layer {
+  position: absolute;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  background-repeat: repeat-x;
+  background-size: 50% 100%;
+  will-change: transform;
+}
+
+.wave-back {
+  top: 4%;
+  opacity: 0.45;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,48 C150,90 350,8 600,48 C850,88 1050,10 1200,48 L1200,120 L0,120 Z' fill='%2338bdf8' fill-opacity='0.55'/%3E%3Cpath d='M0,48 C150,90 350,8 600,48 C850,88 1050,10 1200,48' fill='none' stroke='%23e0f2fe' stroke-width='4' stroke-opacity='0.7'/%3E%3C/svg%3E");
+  animation: waveScrollBack 11s linear infinite, waveBob 4.2s ease-in-out infinite;
+}
+
+.wave-front {
+  top: 18%;
+  opacity: 0.55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,56 C180,14 420,96 600,56 C780,16 1020,96 1200,56 L1200,120 L0,120 Z' fill='%230ea5e9' fill-opacity='0.42'/%3E%3Cpath d='M0,56 C180,14 420,96 600,56 C780,16 1020,96 1200,56' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-opacity='0.78'/%3E%3C/svg%3E");
+  animation: waveScrollFront 7.5s linear infinite, waveBob 3.2s ease-in-out infinite reverse;
+}
+
+.wave-shimmer {
+  position: absolute;
+  top: 28%;
+  left: -30%;
+  width: 160%;
+  height: 16px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.52) 18%, rgba(254, 240, 138, 0.45) 32%, transparent 48%, rgba(255, 255, 255, 0.48) 72%, transparent 100%);
+  filter: blur(4px);
+  animation: shimmerGlide 6.5s ease-in-out infinite alternate;
+}
+
+@keyframes waveScrollFront {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes waveScrollBack {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes waveBob {
+  0%, 100% { margin-top: 0px; }
+  50% { margin-top: 5px; }
+}
+
+@keyframes shimmerGlide {
+  0% { transform: translateX(-8%); opacity: 0.45; }
+  100% { transform: translateX(8%); opacity: 0.9; }
+}
+
 .home-fish {
   position: absolute;
   width: 112px;

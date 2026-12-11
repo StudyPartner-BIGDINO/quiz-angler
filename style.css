@@ -885,9 +885,14 @@ body {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background:
+  background-color: #0284c7;
+  background-image:
     linear-gradient(180deg, rgba(14, 116, 178, 0.32) 0%, rgba(12, 74, 110, 0.45) 58%, rgba(7, 26, 48, 0.72) 100%),
-    url("PIC/background-lake-v1.png") center center / cover no-repeat;
+    url("PIC/background-lake-v1.png"),
+    linear-gradient(180deg, #38bdf8 0%, #0284c7 35%, #0c4a6e 100%);
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
   display: flex;
   align-items: center;
   justify-content: center;

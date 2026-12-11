@@ -1245,37 +1245,29 @@
           wobble: Math.random() * Math.PI * 2
         });
       }
-      // Subtle distant background fish schools (purely atmospheric, non-catchable)
-      this.ambientSchools = [
-        {
-          x: 0.18,
-          y: 0.44,
-          dir: 1,
-          speed: 0.022,
-          scale: 1.0,
-          offsets: [
-            { dx: 0, dy: 0 },
-            { dx: -24, dy: -11 },
-            { dx: -28, dy: 12 },
-            { dx: -52, dy: -4 },
-            { dx: -56, dy: 16 }
-          ]
-        },
-        {
-          x: 0.82,
-          y: 0.72,
-          dir: -1,
-          speed: 0.017,
-          scale: 0.85,
-          offsets: [
-            { dx: 0, dy: 0 },
-            { dx: 22, dy: -9 },
-            { dx: 26, dy: 10 },
-            { dx: 48, dy: -2 },
-            { dx: 52, dy: 14 },
-            { dx: 72, dy: 4 }
-          ]
+      // Lively colorful background minnow schools across depths (purely atmospheric, non-catchable)
+      const buildSchool = (x, y, dir, speed, scale, bodyColor, finColor, alpha, count) => {
+        const offsets = [];
+        for (let i = 0; i < count; i++) {
+          const col = Math.floor(i / 2);
+          const row = i % 2 === 0 ? -1 : 1;
+          offsets.push({
+            dx: -dir * (col * 24 + (i % 3) * 8),
+            dy: row * (8 + (col % 2) * 9) + (i === 0 ? 0 : (Math.sin(i * 2.1) * 6)),
+            phase: i * 0.9,
+            size: 0.85 + (i % 3) * 0.14
+          });
         }
+        return { x, y, dir, speed, scale, bodyColor, finColor, alpha, offsets };
+      };
+
+      this.ambientSchools = [
+        buildSchool(0.12, 0.24, 1, 0.028, 1.05, "#FDE047", "#F59E0B", 0.68, 7),  // Golden minnows
+        buildSchool(0.46, 0.38, -1, 0.023, 0.95, "#FB7185", "#FECDD3", 0.62, 6), // Coral-pink minnows
+        buildSchool(0.76, 0.54, 1, 0.031, 1.0, "#38BDF8", "#BAE6FD", 0.65, 8),   // Neon-cyan tetras
+        buildSchool(0.26, 0.68, -1, 0.020, 0.92, "#34D399", "#A7F3D0", 0.58, 7), // Mint-green minnows
+        buildSchool(0.88, 0.80, -1, 0.018, 0.88, "#C084FC", "#E9D5FF", 0.54, 6), // Lavender deep minnows
+        buildSchool(0.62, 0.28, 1, 0.025, 0.86, "#FDBA74", "#FED7AA", 0.60, 6)   // Peach-orange fry
       ];
     }
 
@@ -2424,35 +2416,65 @@
       };
     }
 
-    /** Subtle translucent deep-water fish school silhouettes for rich wide-screen atmosphere. */
+    /** Colorful lively background minnow schools across depths (purely atmospheric). */
     _drawAmbientSchools(ctx, w, h) {
       if (!this.ambientSchools) return;
+      const t = this.elapsedTime;
       ctx.save();
-      ctx.fillStyle = "rgba(186, 230, 253, 0.14)";
       for (const sc of this.ambientSchools) {
         const baseX = sc.x * w;
         const baseY = this.surfaceY + (h - this.surfaceY) * sc.y;
-        const bobY = Math.sin(this.elapsedTime * 1.4 + sc.y * 10) * 6;
+        const bobY = Math.sin(t * 1.5 + sc.y * 12) * 7;
+        ctx.globalAlpha = sc.alpha || 0.6;
+
         for (let i = 0; i < sc.offsets.length; i++) {
           const o = sc.offsets[i];
+          const s = sc.scale * (o.size || 1);
           const fx = baseX + o.dx * sc.scale;
-          const fy = baseY + o.dy * sc.scale + Math.sin(this.elapsedTime * 2.2 + i) * 3 + bobY;
-          const rx = 11 * sc.scale;
-          const ry = 4.6 * sc.scale;
+          const fy = baseY + o.dy * sc.scale + Math.sin(t * 2.6 + (o.phase || i)) * 3.5 + bobY;
+          const rx = 12 * s;
+          const ry = 5.4 * s;
+          const wag = Math.sin(t * 11 + (o.phase || i)) * 2.2 * s;
+
           ctx.save();
           ctx.translate(fx, fy);
           if (sc.dir < 0) ctx.scale(-1, 1);
-          // Sleek silhouette body + forked tail
+
+          // Wagging forked tail
+          ctx.fillStyle = sc.finColor || "#BAE6FD";
+          ctx.beginPath();
+          ctx.moveTo(-rx * 0.78, 0);
+          ctx.lineTo(-rx * 1.55, -ry * 1.15 + wag);
+          ctx.lineTo(-rx * 1.3, wag * 0.4);
+          ctx.lineTo(-rx * 1.55, ry * 1.15 + wag);
+          ctx.closePath();
+          ctx.fill();
+
+          // Tiny dorsal fin
+          ctx.beginPath();
+          ctx.moveTo(-rx * 0.25, -ry * 0.75);
+          ctx.quadraticCurveTo(rx * 0.08, -ry * 1.55, rx * 0.35, -ry * 0.75);
+          ctx.closePath();
+          ctx.fill();
+
+          // Plump colorful minnow body
+          ctx.fillStyle = sc.bodyColor || "#38BDF8";
           ctx.beginPath();
           ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
           ctx.fill();
+
+          // Soft belly highlight
+          ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
           ctx.beginPath();
-          ctx.moveTo(-rx * 0.85, 0);
-          ctx.lineTo(-rx * 1.55, -ry * 1.05);
-          ctx.lineTo(-rx * 1.35, 0);
-          ctx.lineTo(-rx * 1.55, ry * 1.05);
-          ctx.closePath();
+          ctx.ellipse(rx * 0.05, ry * 0.28, rx * 0.65, ry * 0.36, 0, 0, Math.PI * 2);
           ctx.fill();
+
+          // Cute tiny eye
+          ctx.fillStyle = "#0F172A";
+          ctx.beginPath();
+          ctx.arc(rx * 0.55, -ry * 0.14, Math.max(1.2, 1.5 * s), 0, Math.PI * 2);
+          ctx.fill();
+
           ctx.restore();
         }
       }

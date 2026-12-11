@@ -90,9 +90,10 @@ body {
   background: linear-gradient(180deg, #fffdf5 0%, #fdecc8 100%);
   border: 2px solid #8c4a16;
   border-radius: 999px;
-  padding: 3px 12px;
+  padding: 3px 11px;
   font-size: 13px;
   font-weight: 800;
+  white-space: nowrap;
   color: var(--ink-dark);
   display: inline-flex;
   align-items: center;

@@ -1881,7 +1881,8 @@
       toRemove.forEach((fish) => {
         fish.alive = false;
         removedLetters.push(fish.letter);
-        this._spawnBurst(fish.x, fish.y, OPTION_META[fish.letter].color, 14);
+        const burstColor = (OPTION_META[fish.letter] && OPTION_META[fish.letter].color) || "#94A3B8";
+        this._spawnBurst(fish.x, fish.y, burstColor, 14);
         this.addFloatingText(fish.x, fish.y - 12, `Removed ${fish.letter}`, "#E2E8F0");
       });
 
@@ -1896,7 +1897,8 @@
           : target;
       if (fish && fish.alive) {
         fish.alive = false;
-        this._spawnBurst(fish.x, fish.y, OPTION_META[fish.letter].color, 16);
+        const burstColor = (OPTION_META[fish.letter] && OPTION_META[fish.letter].color) || "#38BDF8";
+        this._spawnBurst(fish.x, fish.y, burstColor, 16);
       }
     }
 

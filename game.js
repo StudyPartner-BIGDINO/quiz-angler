@@ -734,6 +734,8 @@
         fishD: { src: "PIC/haruan-swim-v1/haruan-swim-sheet.png", maxW: 1024 },
         fishToman: { src: "PIC/toman-swim-v1/toman-swim-sheet.png", maxW: 1024 },
         fishCatfish: { src: "PIC/catfish-swim-v1/catfish-swim-sheet.png", maxW: 1024 },
+        fishShark: { src: "PIC/shark-swim-v1/shark-swim-sheet.png", maxW: 1024 },
+        fishManta: { src: "PIC/manta-swim-v1/manta-swim-sheet.png", maxW: 1024 },
         seaweedSheet: { src: "PIC/seaweed-sway-v2/seaweed-sway-sheet.png", maxW: 1024 },
         starfishSheet: { src: "PIC/starfish-twitch-v1/starfish-twitch-sheet.png", maxW: 1024 },
         chest: { src: "PIC/treasure-chest-closed-v1.png", maxW: 256 },
@@ -1635,8 +1637,8 @@
           dir,
           drawW: fDrawW,
           drawH: fDrawH,
-          radius: Math.min(fDrawW * 0.30, 52),
-          hangOffset: fDrawW * 0.34,
+          radius: Math.min(fDrawW * 0.28, 56),
+          hangOffset: Math.min(fDrawW * 0.34, 72),
           waveAmp: 5 + Math.random() * 5,
           waveFreq: 1.8 + Math.random() * 1.2,
           wavePhase: Math.random() * Math.PI * 2,
@@ -1648,19 +1650,19 @@
       // 4 real option fish (A: Sebarau, B: Tilapia, C: Patin, D: Haruan) with upright A/B/C/D badges
       this.fishes = letters.map((letter, idx) => makeFish(letter, laneOrder[idx], false));
 
-      // Unlettered predator/decoy species (Toman & Catfish):
-      // Q1-Q3: 2 decoys (1 Toman + 1 Catfish -> all 6 species visible!)
-      // Q4+ Frenzy Mode: 4 decoys (2 Toman + 2 Catfish -> 8 fish total!)
+      // Unlettered predator/decoy species (Giant Shark, Giant Manta Ray, Toman, Catfish):
+      // Q1-Q3: 1 Giant (Shark or Manta Ray alternating) + 1 medium predator (Toman or Catfish)
+      // Q4+ Frenzy Mode: ALL 4 predators together (Giant Shark + Giant Manta Ray + Toman + Catfish -> 8 unique species!)
+      const giantShark = { fishKey: "fishShark", name: "Shark", penalty: 20, speedBoost: 28, sizeScale: 1.78 };
+      const giantManta = { fishKey: "fishManta", name: "Manta Ray", penalty: 15, speedBoost: -6, sizeScale: 1.88 };
+      const toman = { fishKey: "fishToman", name: "Toman", penalty: 15, speedBoost: 16, sizeScale: 1.38 };
+      const catfish = { fishKey: "fishCatfish", name: "Catfish", penalty: 10, speedBoost: 0, sizeScale: 1.28 };
+
       const decoyRoster = this.isFrenzy
-        ? [
-            { fishKey: "fishToman", name: "Toman", penalty: 15, speedBoost: 24, sizeScale: 1.46 },
-            { fishKey: "fishCatfish", name: "Catfish", penalty: 10, speedBoost: 4, sizeScale: 1.32 },
-            { fishKey: "fishToman", name: "Toman", penalty: 15, speedBoost: 20, sizeScale: 1.40 },
-            { fishKey: "fishCatfish", name: "Catfish", penalty: 10, speedBoost: 8, sizeScale: 1.28 }
-          ]
+        ? [giantShark, giantManta, toman, catfish]
         : [
-            { fishKey: "fishToman", name: "Toman", penalty: 15, speedBoost: 16, sizeScale: 1.44 },
-            { fishKey: "fishCatfish", name: "Catfish", penalty: 10, speedBoost: 0, sizeScale: 1.30 }
+            questionIndex % 2 === 0 ? giantShark : giantManta,
+            questionIndex % 2 === 0 ? catfish : toman
           ];
 
       const decoyLanes = shuffleArray([0, 1, 2, 3]);

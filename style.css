@@ -892,7 +892,7 @@ body {
     url("PIC/background-lake-v1.png"),
     linear-gradient(180deg, #38bdf8 0%, #0284c7 35%, #0c4a6e 100%);
   background-position: center center;
-  background-size: cover;
+  background-size: 100% 100%;
   background-repeat: no-repeat;
   display: flex;
   align-items: center;
@@ -980,15 +980,17 @@ body {
   100% { transform: translate3d(135vw, 0, 0); opacity: 0; }
 }
 
-/* Animated rolling ocean surface waves along the horizon */
+/* Animated rolling ocean surface waves locked to background-lake-v1 waterline (21% Y) */
 .home-waves {
   position: absolute;
-  top: 17.5%;
+  top: 18%;
   left: 0;
   right: 0;
-  height: 11%;
+  height: 7.5%;
   overflow: hidden;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 70%, transparent 100%);
 }
 
 .wave-layer {

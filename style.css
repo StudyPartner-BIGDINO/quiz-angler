@@ -1058,7 +1058,7 @@ body {
 .home-fish-1 {
   bottom: 22%;
   left: -140px;
-  background-image: url("PIC/fish-swim-v1/fish-A-swim-sheet-clean.png");
+  background-image: url("PIC/sebarau-swim-v1/sebarau-swim-sheet.png");
   animation: homeSwimRight 16s linear infinite, fishFlap 0.9s step-end infinite;
 }
 
@@ -1067,16 +1067,16 @@ body {
   right: -150px;
   width: 124px;
   height: 117px;
-  background-image: url("PIC/fish-swim-v1/fish-B-swim-sheet.png");
+  background-image: url("PIC/tilapia-swim-v1/tilapia-swim-sheet.png");
   animation: homeSwimLeft 20s linear infinite 3s, fishFlap 1.0s step-end infinite;
 }
 
 .home-fish-3 {
   bottom: 30%;
   left: -130px;
-  width: 96px;
-  height: 90px;
-  background-image: url("PIC/fish-swim-v1/fish-C-swim-sheet.png");
+  width: 114px;
+  height: 107px;
+  background-image: url("PIC/toman-swim-v1/toman-swim-sheet.png");
   animation: homeSwimRight 22s linear infinite 8s, fishFlap 0.85s step-end infinite;
 }
 

@@ -728,10 +728,12 @@
         anglerSeated: { src: "PIC/angler/angler-seated-v1.png", maxW: 800 },
         anglerCelebrate: { src: "PIC/angler/angler-celebrate-sheet-v1.png" },
         anglerSad: { src: "PIC/angler/angler-sad-sheet-v1.png" },
-        fishA: { src: "PIC/fish-swim-v1/fish-A-swim-sheet-clean.png", maxW: 1024 },
-        fishB: { src: "PIC/fish-swim-v1/fish-B-swim-sheet.png", maxW: 1024 },
-        fishC: { src: "PIC/fish-swim-v1/fish-C-swim-sheet.png", maxW: 1024 },
-        fishD: { src: "PIC/fish-swim-v1/fish-D-swim-sheet.png", maxW: 1024 },
+        fishA: { src: "PIC/sebarau-swim-v1/sebarau-swim-sheet.png", maxW: 1024 },
+        fishB: { src: "PIC/tilapia-swim-v1/tilapia-swim-sheet.png", maxW: 1024 },
+        fishC: { src: "PIC/patin-swim-v1/patin-swim-sheet.png", maxW: 1024 },
+        fishD: { src: "PIC/haruan-swim-v1/haruan-swim-sheet.png", maxW: 1024 },
+        fishToman: { src: "PIC/toman-swim-v1/toman-swim-sheet.png", maxW: 1024 },
+        fishCatfish: { src: "PIC/catfish-swim-v1/catfish-swim-sheet.png", maxW: 1024 },
         seaweedSheet: { src: "PIC/seaweed-sway-v2/seaweed-sway-sheet.png", maxW: 1024 },
         starfishSheet: { src: "PIC/starfish-twitch-v1/starfish-twitch-sheet.png", maxW: 1024 },
         chest: { src: "PIC/treasure-chest-closed-v1.png", maxW: 256 },
@@ -1573,10 +1575,14 @@
       const drawH = drawW * (FISH.frameH / FISH.frameW);
       const margin = drawW * 0.7;
 
-      const makeFish = (letter, laneIndex, isDecoy, xOverride = null) => {
+      const makeFish = (letter, laneIndex, isDecoy, xOverride = null, speciesMeta = null) => {
         const baseY = lanes.top + lanes.height * (laneIndex + 0.5);
         const dir = Math.random() < 0.5 ? 1 : -1;
-        const speed = (isDecoy ? 92 : 78) + Math.random() * (isFrenzy ? 62 : 52);
+        const speedBoost = speciesMeta ? speciesMeta.speedBoost : 0;
+        const sizeScale = speciesMeta ? speciesMeta.sizeScale : 1;
+        const fDrawW = drawW * sizeScale;
+        const fDrawH = drawH * sizeScale;
+        const speed = (isDecoy ? 92 : 78) + speedBoost + Math.random() * (isFrenzy ? 62 : 52);
         const x =
           xOverride !== null
             ? xOverride
@@ -1586,16 +1592,19 @@
           kind: "fish",
           letter,
           isDecoy,
+          fishKey: speciesMeta ? speciesMeta.fishKey : OPTION_META[letter].fishKey,
+          speciesName: speciesMeta ? speciesMeta.name : letter,
+          penalty: speciesMeta ? speciesMeta.penalty : 10,
           laneIndex,
           x,
           y: baseY,
           baseY,
           vx: speed * dir,
           dir,
-          drawW,
-          drawH,
-          radius: drawW * 0.34,
-          hangOffset: drawW * 0.36,
+          drawW: fDrawW,
+          drawH: fDrawH,
+          radius: fDrawW * 0.34,
+          hangOffset: fDrawW * 0.36,
           waveAmp: 5 + Math.random() * 5,
           waveFreq: 1.8 + Math.random() * 1.2,
           wavePhase: Math.random() * Math.PI * 2,
@@ -1604,25 +1613,36 @@
         };
       };
 
-      // 4 real option fish (with A/B/C/D badges)
+      // 4 real option fish (A: Sebarau, B: Tilapia, C: Patin, D: Haruan) with upright A/B/C/D badges
       this.fishes = letters.map((letter, idx) => makeFish(letter, laneOrder[idx], false));
 
-      // Frenzy Mode (Q4+): add 4 decoy fish (1 per color, NO letter badge) -> 8 fish total
-      if (this.isFrenzy) {
-        const decoyLanes = shuffleArray([0, 1, 2, 3]);
-        letters.forEach((letter, idx) => {
-          const laneIndex = decoyLanes[idx];
-          // Place on opposite horizontal half from any fish already in that lane
-          const sibling = this.fishes.find((f) => f.laneIndex === laneIndex);
-          let xPos;
-          if (sibling && sibling.x < this.width * 0.5) {
-            xPos = this.width * 0.55 + Math.random() * Math.max(40, this.width * 0.45 - margin);
-          } else {
-            xPos = margin + Math.random() * Math.max(40, this.width * 0.45 - margin);
-          }
-          this.fishes.push(makeFish(letter, laneIndex, true, xPos));
-        });
-      }
+      // Unlettered predator/decoy species (Toman & Catfish):
+      // Q1-Q3: 2 decoys (1 Toman + 1 Catfish -> all 6 species visible!)
+      // Q4+ Frenzy Mode: 4 decoys (2 Toman + 2 Catfish -> 8 fish total!)
+      const decoyRoster = this.isFrenzy
+        ? [
+            { fishKey: "fishToman", name: "Toman", penalty: 15, speedBoost: 24, sizeScale: 1.18 },
+            { fishKey: "fishCatfish", name: "Catfish", penalty: 10, speedBoost: 4, sizeScale: 1.14 },
+            { fishKey: "fishToman", name: "Toman", penalty: 15, speedBoost: 20, sizeScale: 1.15 },
+            { fishKey: "fishCatfish", name: "Catfish", penalty: 10, speedBoost: 8, sizeScale: 1.12 }
+          ]
+        : [
+            { fishKey: "fishToman", name: "Toman", penalty: 15, speedBoost: 16, sizeScale: 1.16 },
+            { fishKey: "fishCatfish", name: "Catfish", penalty: 10, speedBoost: 0, sizeScale: 1.12 }
+          ];
+
+      const decoyLanes = shuffleArray([0, 1, 2, 3]);
+      decoyRoster.forEach((species, idx) => {
+        const laneIndex = decoyLanes[idx % decoyLanes.length];
+        const sibling = this.fishes.find((f) => f.laneIndex === laneIndex);
+        let xPos;
+        if (sibling && sibling.x < this.width * 0.5) {
+          xPos = this.width * 0.55 + Math.random() * Math.max(40, this.width * 0.45 - margin);
+        } else {
+          xPos = margin + Math.random() * Math.max(40, this.width * 0.45 - margin);
+        }
+        this.fishes.push(makeFish(null, laneIndex, true, xPos, species));
+      });
 
       const placed = [];
 
@@ -2623,7 +2643,8 @@
     }
 
     _fishFrame(fish) {
-      const img = this.assets.images[OPTION_META[fish.letter].fishKey];
+      const key = fish.fishKey || (OPTION_META[fish.letter] && OPTION_META[fish.letter].fishKey);
+      const img = key ? this.assets.images[key] : null;
       if (!img) return null;
       const idx = Math.floor(fish.animTime) % FISH.frames;
       const sw = img.width / FISH.cols;
@@ -2652,7 +2673,7 @@
           fish.drawH
         );
       } else {
-        ctx.fillStyle = OPTION_META[fish.letter].color;
+        ctx.fillStyle = (OPTION_META[fish.letter] && OPTION_META[fish.letter].color) || "#475569";
         ctx.beginPath();
         ctx.ellipse(0, 0, fish.drawW * 0.32, fish.drawH * 0.25, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -4113,18 +4134,20 @@
       const q = this.questions[this.currentIndex];
       if (!q || !fish) return;
 
-      // Frenzy Mode decoy fish (no letter): -10 pts, combo reset, removed from water
+      // Unlettered predator/decoy fish (Toman -15 / Catfish -10): combo reset, removed from water
       if (fish.isDecoy) {
+        const penalty = fish.penalty || 10;
+        const name = fish.speciesName || "Decoy Fish";
         this.combo = 0;
         this.engine.setComboLevel(0);
         this.engine.breakCombo();
-        this.score = Math.max(0, this.score - 10);
+        this.score = Math.max(0, this.score - penalty);
         this.engine.playAnglerAnim("sad");
         this.sound.playWrong();
         this.engine.removeFish(fish);
-        this.engine.addFloatingText(pos.x, pos.y + 32, "Decoy Fish! -10", "#F87171");
+        this.engine.addFloatingText(pos.x, pos.y + 32, `${name}! -${penalty}`, "#F87171");
         this._renderStatus();
-        this._showToast("Decoy fish (no letter)! -10 pts & Combo reset", "error");
+        this._showToast(`${name} (no letter)! -${penalty} pts & Combo reset`, "error");
         return;
       }
 

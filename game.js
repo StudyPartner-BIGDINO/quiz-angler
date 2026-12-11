@@ -734,7 +734,7 @@
         fishD: { src: "PIC/haruan-swim-v1/haruan-swim-sheet.png", maxW: 1024 },
         fishToman: { src: "PIC/toman-swim-v1/toman-swim-sheet.png", maxW: 1024 },
         fishCatfish: { src: "PIC/catfish-swim-v1/catfish-swim-sheet.png", maxW: 1024 },
-        fishShark: { src: "PIC/shark-swim-v1/shark-swim-sheet.png", maxW: 1024 },
+        fishShark: { src: "PIC/shark-swim-v1/shark-swim-sheet.png?v=2", maxW: 1024 },
         fishManta: { src: "PIC/manta-swim-v1/manta-swim-sheet.png", maxW: 1024 },
         seaweedSheet: { src: "PIC/seaweed-sway-v2/seaweed-sway-sheet.png", maxW: 1024 },
         starfishSheet: { src: "PIC/starfish-twitch-v1/starfish-twitch-sheet.png", maxW: 1024 },

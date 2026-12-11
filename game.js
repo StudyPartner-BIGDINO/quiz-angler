@@ -1164,6 +1164,11 @@
       this.bodyLean = 0;
       this.bodyOffsetY = 0;
       this.boatTilt = 0;
+      this.boatOffsetX = 0;
+      this.boatVx = 0;
+      this.boatMoveDir = 0;
+      this.boatWakeTimer = 0;
+      this.comboLevel = 0;
 
       // Angler animation: null (idle, holding rod) or { type: 'celebrate'|'sad', t, duration }
       this.anglerAnim = null;
@@ -1418,7 +1423,22 @@
       this.rodAngle += (targetRod - this.rodAngle) * k;
       this.bodyLean += (targetBody - this.bodyLean) * k;
       this.bodyOffsetY += (targetOffsetY - this.bodyOffsetY) * k;
-      this.boatTilt += (targetBoat - this.boatTilt) * Math.min(1, dt * 8);
+      const moveTilt = clamp(-this.boatVx * 0.00018, -0.05, 0.05);
+      this.boatTilt += (targetBoat + moveTilt - this.boatTilt) * Math.min(1, dt * 8);
+    }
+
+    setBoatMoveDir(dir) {
+      this.boatMoveDir = dir < 0 ? -1 : dir > 0 ? 1 : 0;
+    }
+
+    resetBoatPosition() {
+      this.boatOffsetX = 0;
+      this.boatVx = 0;
+      this.boatMoveDir = 0;
+    }
+
+    setComboLevel(combo) {
+      this.comboLevel = Math.max(0, Number(combo) || 0);
     }
 
     _rodTip() {
@@ -1440,7 +1460,7 @@
       const py2 = px * Math.sin(ba) + py * Math.cos(ba);
 
       return {
-        x: L.bodyPivot.x + px2,
+        x: L.bodyPivot.x + (this.boatOffsetX || 0) + px2,
         y: L.bodyPivot.y + this.bob + (this.bodyOffsetY || 0) + py2
       };
     }
@@ -1880,12 +1900,13 @@
     }
 
     /**
-     * Big 3-layer correct-answer celebration (escalates into a dazzling Combo spectacle when combo >= 2)
+     * Big 3-layer correct-answer celebration (escalates into a dazzling Combo or NEW RECORD spectacle)
      */
-    triggerCorrectCelebration(points, combo) {
+    triggerCorrectCelebration(points, combo, isRecordBreak = false) {
       const isCombo = combo >= 2;
-      const tierLabel =
-        combo >= 5
+      const tierLabel = isRecordBreak
+        ? "🏆 NEW RECORD!"
+        : combo >= 5
           ? `UNSTOPPABLE x${combo}!`
           : combo >= 3
             ? `SUPER COMBO x${combo}!`
@@ -1900,19 +1921,28 @@
 
       this.celebration = {
         t: 0,
-        duration: isCombo ? 1.38 : 1.15,
+        duration: isRecordBreak ? 1.45 : isCombo ? 1.38 : 1.15,
         points,
         combo,
         isCombo,
+        isRecordBreak,
         docked: false,
         title: tierLabel,
-        sub: isCombo ? `🔥 CORRECT!  +${points} PTS!` : `+${points} PTS!`,
-        gradTop: isCombo ? "#FFFFFF" : "#FEF08A",
-        gradMid: isCombo ? "#FACC15" : "#4ADE80",
-        gradBot: isCombo ? "#FF2A85" : "#10B981",
-        stroke: isCombo ? "#701A75" : "#064E3B",
-        ringColor: isCombo ? "rgba(255, 42, 133, 0.95)" : "rgba(74, 222, 128, 0.85)",
-        rayColor: isCombo ? "rgba(250, 204, 21, 0.72)" : "rgba(254, 240, 138, 0.55)"
+        sub: isRecordBreak
+          ? `✨ 2× RECORD BONUS!  +${points} PTS!`
+          : isCombo
+            ? `🔥 CORRECT!  +${points} PTS!`
+            : `+${points} PTS!`,
+        gradTop: isRecordBreak || isCombo ? "#FFFFFF" : "#FEF08A",
+        gradMid: isRecordBreak ? "#FDE047" : isCombo ? "#FACC15" : "#4ADE80",
+        gradBot: isRecordBreak ? "#F97316" : isCombo ? "#FF2A85" : "#10B981",
+        stroke: isRecordBreak ? "#78350F" : isCombo ? "#701A75" : "#064E3B",
+        ringColor: isRecordBreak
+          ? "rgba(250, 204, 21, 0.96)"
+          : isCombo
+            ? "rgba(255, 42, 133, 0.95)"
+            : "rgba(74, 222, 128, 0.85)",
+        rayColor: isRecordBreak || isCombo ? "rgba(250, 204, 21, 0.78)" : "rgba(254, 240, 138, 0.55)"
       };
 
       const palette = isCombo
@@ -2090,6 +2120,57 @@
         if (ft.life <= 0) this.floatingTexts.splice(i, 1);
       }
 
+      // Smooth left/right boat sailing while hook is swinging
+      const canSail =
+        this.state === "PLAYING" && this.hook.state === "SWINGING" && !this.isAnglerBusy();
+      const targetVx = canSail ? this.boatMoveDir * Math.min(380, this.width * 0.36) : 0;
+      this.boatVx += (targetVx - this.boatVx) * Math.min(1, dt * 12);
+      if (Math.abs(this.boatVx) > 2) {
+        const maxShift = Math.max(40, this.width * 0.35);
+        this.boatOffsetX = clamp(this.boatOffsetX + this.boatVx * dt, -maxShift, maxShift);
+        if (Math.abs(this.boatOffsetX) >= maxShift - 0.5) this.boatVx = 0;
+
+        // Water wake ripples behind rowing boat
+        this.boatWakeTimer += dt;
+        if (this.boatWakeTimer >= 0.06 && this.layout) {
+          this.boatWakeTimer = 0;
+          const wakeX = this.layout.boat.x + this.boatOffsetX - Math.sign(this.boatVx) * 34 * this.layout.S;
+          this.particles.push({
+            x: wakeX,
+            y: this.surfaceY + 4 + Math.random() * 6,
+            vx: -this.boatVx * 0.16 + (Math.random() - 0.5) * 20,
+            vy: -14 - Math.random() * 14,
+            r: 2.5 + Math.random() * 2.5,
+            color: "rgba(224, 242, 254, 0.9)",
+            life: 0.32 + Math.random() * 0.15,
+            maxLife: 0.47,
+            gravity: 65,
+            isCoin: false
+          });
+        }
+      } else {
+        this.boatVx = 0;
+      }
+
+      // Golden speed-hook trail sparkles when Combo >= 3 and casting/reeling
+      if (this.comboLevel >= 3 && (this.hook.state === "EXTENDING" || this.hook.state === "RETRACTING")) {
+        if (Math.random() < 0.65) {
+          const tip = this._getHookTip();
+          this.particles.push({
+            x: tip.x + (Math.random() - 0.5) * 10,
+            y: tip.y + (Math.random() - 0.5) * 10,
+            vx: (Math.random() - 0.5) * 40,
+            vy: (Math.random() - 0.5) * 40,
+            r: 3 + Math.random() * 3,
+            color: Math.random() < 0.5 ? "#FEF08A" : "#FACC15",
+            life: 0.28 + Math.random() * 0.18,
+            maxLife: 0.46,
+            gravity: 20,
+            shape: "star"
+          });
+        }
+      }
+
       this._updateRodMotion(dt);
       this._updateHookOrigin();
 
@@ -2169,13 +2250,17 @@
           hook.state = "RETRACTING";
         }
       } else if (hook.state === "RETRACTING") {
-        let speed = hook.retractSpeed * 1.45; // fast retract on a miss
+        // Golden Hook boost (Combo x3+): 38% faster retract on fish/misses
+        const goldenBoost = this.comboLevel >= 3 ? 1.38 : 1;
+        let speed = hook.retractSpeed * 1.45 * goldenBoost; // fast retract on a miss
         if (hook.caughtItem) {
           const k = hook.caughtItem.kind;
-          if (k === "obstacle" || k === "bonus" || k === "powerup") {
+          if (k === "obstacle") {
             speed = hook.retractSpeed * hook.caughtItem.retractMultiplier;
+          } else if (k === "bonus" || k === "powerup") {
+            speed = hook.retractSpeed * hook.caughtItem.retractMultiplier * goldenBoost;
           } else {
-            speed = hook.retractSpeed * 0.85;
+            speed = hook.retractSpeed * 0.85 * goldenBoost;
           }
         }
 
@@ -2357,7 +2442,8 @@
       const busy = this.isAnglerBusy();
       const boatW = 2172 * L.boat.scale;
       const boatH = 724 * L.boat.scale;
-      const boatCx = L.boat.x + boatW * 0.5;
+      const shiftX = this.boatOffsetX || 0;
+      const boatCx = L.boat.x + shiftX + boatW * 0.5;
       const boatCy = L.boat.y + bob + boatH * 0.55;
       const boatTilt = this.boatTilt || 0;
 
@@ -2379,7 +2465,7 @@
       ctx.restore();
 
       // 2) Rod + Angler move together around bodyPivot so hands stay locked on the cork grip
-      const pivotX = L.bodyPivot.x;
+      const pivotX = L.bodyPivot.x + shiftX;
       const pivotY = L.bodyPivot.y + bob + (this.bodyOffsetY || 0);
       const bodyLean = this.bodyLean || 0;
 
@@ -2464,23 +2550,32 @@
       const tip = this._getHookTip();
       const d = this._hookDir();
 
+      const isGolden = this.comboLevel >= 3;
       ctx.save();
-      // Fishing line from the rod tip
-      ctx.strokeStyle = "rgba(248, 250, 252, 0.95)";
-      ctx.lineWidth = 1.6;
+      // Fishing line from the rod tip (shimmers golden on Combo x3+!)
+      if (isGolden) {
+        ctx.shadowColor = "rgba(250, 204, 21, 0.85)";
+        ctx.shadowBlur = 8;
+        ctx.strokeStyle = "#FEF08A";
+        ctx.lineWidth = 2.4;
+      } else {
+        ctx.strokeStyle = "rgba(248, 250, 252, 0.95)";
+        ctx.lineWidth = 1.6;
+      }
       ctx.beginPath();
       ctx.moveTo(o.x, o.y);
       ctx.lineTo(tip.x, tip.y);
       ctx.stroke();
 
-      // Red / white bobber on the line
+      // Red / white bobber on the line (golden rim on Combo x3+)
       const bobDist = Math.min(26 * S, this.hook.length * 0.4);
       const bx = o.x + d.x * bobDist;
       const by = o.y + d.y * bobDist;
       const br = 5.5 * S;
+      ctx.shadowBlur = 0;
       ctx.translate(bx, by);
       ctx.rotate(-this.hook.angle);
-      ctx.fillStyle = "#EF4444";
+      ctx.fillStyle = isGolden ? "#FACC15" : "#EF4444";
       ctx.beginPath();
       ctx.arc(0, 0, br, Math.PI, 0);
       ctx.fill();
@@ -2488,26 +2583,30 @@
       ctx.beginPath();
       ctx.arc(0, 0, br, 0, Math.PI);
       ctx.fill();
-      ctx.strokeStyle = "#1E293B";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = isGolden ? "#92400E" : "#1E293B";
+      ctx.lineWidth = isGolden ? 1.5 : 1;
       ctx.beginPath();
       ctx.arc(0, 0, br, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
-      // Sinker + J-shaped hook at the end of the line
+      // Sinker + J-shaped hook at the end of the line (shining golden hook on Combo x3+!)
       ctx.save();
       ctx.translate(tip.x, tip.y);
       ctx.rotate(-this.hook.angle);
       const k = clamp(S, 0.7, 1.3);
 
-      ctx.fillStyle = "#64748B";
+      if (isGolden) {
+        ctx.shadowColor = "rgba(250, 204, 21, 0.95)";
+        ctx.shadowBlur = 12;
+      }
+      ctx.fillStyle = isGolden ? "#F59E0B" : "#64748B";
       ctx.beginPath();
-      ctx.ellipse(0, -6 * k, 3 * k, 4 * k, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -6 * k, 3.2 * k, 4.2 * k, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = "#E2E8F0";
-      ctx.lineWidth = 2.6 * k;
+      ctx.strokeStyle = isGolden ? "#FDE047" : "#E2E8F0";
+      ctx.lineWidth = (isGolden ? 3.2 : 2.6) * k;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(0, -2 * k);
@@ -3269,8 +3368,20 @@
     _tutorialFromHome: false,
 
     mistakeMap: new Map(),
+    requeuedIds: new Set(),
+    initialQuestionCount: 0,
     currentQuestionHasMistake: false,
     firstTryCorrectCount: 0,
+    chestsCaught: 0,
+    mistakesClearedCount: 0,
+
+    userId: "guest",
+    prevBestQuestions: 0,
+    prevBestScore: 0,
+    bestQuestions: 0,
+    bestScore: 0,
+    recordBrokenThisRound: false,
+    recordBonusPoints: 0,
 
     powerups: { freezeFish: 0, freezeTime: 0, aim: 0 },
     activeBuffs: { freezeFish: 0, freezeTime: 0, aim: 0 },
@@ -3280,6 +3391,72 @@
     dom: {},
     _eventsBound: false,
     _toastTimer: null,
+    _keys: { left: false, right: false },
+
+    _recordStorageKey: function () {
+      return `quiz_angler_record_${this.userId || "guest"}`;
+    },
+
+    _loadAccountRecord: function (merged) {
+      this.userId = String(merged.userId || "guest");
+      let savedBestQ = 0;
+      let savedBestScore = 0;
+      try {
+        const raw = localStorage.getItem(this._recordStorageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          savedBestQ = Math.max(0, Number(parsed.bestQuestions) || 0);
+          savedBestScore = Math.max(0, Number(parsed.bestScore) || 0);
+        }
+      } catch (_err) {
+        // Ignore storage restrictions
+      }
+      const cfgBestQ = Math.max(0, Number(merged.bestQuestions) || 0);
+      const cfgBestScore = Math.max(0, Number(merged.bestScore) || 0);
+      this.prevBestQuestions = Math.max(savedBestQ, cfgBestQ);
+      this.prevBestScore = Math.max(savedBestScore, cfgBestScore);
+      this.bestQuestions = this.prevBestQuestions;
+      this.bestScore = this.prevBestScore;
+    },
+
+    _saveAccountRecord: function () {
+      try {
+        localStorage.setItem(
+          this._recordStorageKey(),
+          JSON.stringify({
+            bestQuestions: this.bestQuestions,
+            bestScore: this.bestScore
+          })
+        );
+      } catch (_err) {
+        // Ignore storage restrictions
+      }
+    },
+
+    _shuffleQuestionOptions: function (q) {
+      const letters = ["A", "B", "C", "D"];
+      const entries = letters.map((letter) => ({
+        isCorrect: letter === q.answer,
+        text: (q.options && q.options[letter]) || ""
+      }));
+      const shuffled = shuffleArray(entries);
+      const newOptions = {};
+      let newAnswer = "A";
+      letters.forEach((letter, idx) => {
+        newOptions[letter] = shuffled[idx].text;
+        if (shuffled[idx].isCorrect) newAnswer = letter;
+      });
+      return Object.assign({}, q, {
+        options: newOptions,
+        answer: newAnswer
+      });
+    },
+
+    _prepareQuestions: function (rawQuestions, count, shouldShuffle) {
+      const sliced = rawQuestions.slice(0, count).map((q) => Object.assign({}, q, { isReview: false }));
+      if (!shouldShuffle) return sliced;
+      return shuffleArray(sliced).map((q) => this._shuffleQuestionOptions(q));
+    },
 
     initGame: function (config) {
       this._cacheDom();
@@ -3293,7 +3470,9 @@
       );
 
       this.config = merged;
-      this.questions = allQuestions.slice(0, count);
+      const shouldShuffle = merged.shuffleQuestions !== false;
+      this.questions = this._prepareQuestions(allQuestions, count, shouldShuffle);
+      this.initialQuestionCount = this.questions.length;
       this.currentIndex = 0;
       this.completedCount = 0;
       this.score = 0;
@@ -3303,7 +3482,14 @@
       this.remainingSeconds = this.timeLimitSeconds;
       this.totalSeconds = 0;
       this.firstTryCorrectCount = 0;
+      this.chestsCaught = 0;
+      this.mistakesClearedCount = 0;
       this.mistakeMap.clear();
+      this.requeuedIds = new Set();
+      this.recordBrokenThisRound = false;
+      this.recordBonusPoints = 0;
+      this._keys = { left: false, right: false };
+      this._loadAccountRecord(merged);
       // Start with 0 power-ups: players must fish them up underwater to collect them
       this.powerups = { freezeFish: 0, freezeTime: 0, aim: 0 };
       this.activeBuffs = { freezeFish: 0, freezeTime: 0, aim: 0 };
@@ -3330,6 +3516,8 @@
         this.engine.timeFreezeTimer = 0;
         this.engine.aimTimer = 0;
         this.engine.resetCombo();
+        this.engine.setComboLevel(0);
+        this.engine.resetBoatPosition();
         this.engine.setPaused(false);
         this.engine.resize();
         this.engine.startLoop();
@@ -3464,8 +3652,11 @@
         homeTutorialBtn: document.getElementById("home-tutorial-btn"),
         subjectBadge: document.getElementById("subject-badge"),
         progressText: document.getElementById("progress-text"),
+        reviewBadge: document.getElementById("review-badge"),
         timerPill: document.getElementById("timer-pill"),
         timerText: document.getElementById("timer-text"),
+        bestBadge: document.getElementById("best-badge"),
+        bestText: document.getElementById("best-text"),
         frenzyBadge: document.getElementById("frenzy-badge"),
         scorePill: document.getElementById("score-pill"),
         scoreText: document.getElementById("score-text"),
@@ -3473,8 +3664,11 @@
         muteBtn: document.getElementById("mute-btn"),
         tutorialModal: document.getElementById("tutorial-modal"),
         tutorialCloseBtn: document.getElementById("tutorial-close-btn"),
+        questionBox: document.querySelector(".question-box"),
         questionText: document.getElementById("question-text"),
         optionsGrid: document.getElementById("options-grid"),
+        btnMoveLeft: document.getElementById("move-left-btn"),
+        btnMoveRight: document.getElementById("move-right-btn"),
         btnFreezeFish: document.getElementById("powerup-freeze-fish"),
         btnFreezeTime: document.getElementById("powerup-freeze-time"),
         btnAim: document.getElementById("powerup-aim"),
@@ -3491,6 +3685,8 @@
         resultCompleted: document.getElementById("result-completed"),
         resultAccuracy: document.getElementById("result-accuracy"),
         resultMaxCombo: document.getElementById("result-max-combo"),
+        recordBanner: document.getElementById("record-banner"),
+        achievementBar: document.getElementById("achievement-bar"),
         mistakeList: document.getElementById("mistake-list"),
         replayBtn: document.getElementById("replay-btn")
       };
@@ -3523,6 +3719,12 @@
       this._tutorialFromHome = false;
     },
 
+    _syncBoatDirection: function () {
+      if (!this.engine) return;
+      const dir = (this._keys.right ? 1 : 0) - (this._keys.left ? 1 : 0);
+      this.engine.setBoatMoveDir(dir);
+    },
+
     _bindEvents: function () {
       if (this.dom.canvas) {
         this.dom.canvas.onclick = () => {
@@ -3530,6 +3732,29 @@
           if (this.isRunning && !this.isPaused && this.engine) this.engine.launchHook();
         };
       }
+      const bindPaddle = (btn, keyName) => {
+        if (!btn) return;
+        const start = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.sound.unlock();
+          this._keys[keyName] = true;
+          btn.classList.add("pressed");
+          this._syncBoatDirection();
+        };
+        const stop = () => {
+          this._keys[keyName] = false;
+          btn.classList.remove("pressed");
+          this._syncBoatDirection();
+        };
+        btn.onpointerdown = start;
+        btn.onpointerup = stop;
+        btn.onpointerleave = stop;
+        btn.onpointercancel = stop;
+      };
+      bindPaddle(this.dom.btnMoveLeft, "left");
+      bindPaddle(this.dom.btnMoveRight, "right");
+
       if (this.dom.helpBtn) {
         this.dom.helpBtn.onclick = () => {
           this.sound.unlock();
@@ -3572,14 +3797,45 @@
             return;
           }
           if (!this.isRunning || this.isPaused || !this.engine) return;
+          if (e.code === "ArrowLeft" || e.code === "KeyA") {
+            e.preventDefault();
+            this._keys.left = true;
+            if (this.dom.btnMoveLeft) this.dom.btnMoveLeft.classList.add("pressed");
+            this._syncBoatDirection();
+            return;
+          }
+          if (e.code === "ArrowRight" || e.code === "KeyD") {
+            e.preventDefault();
+            this._keys.right = true;
+            if (this.dom.btnMoveRight) this.dom.btnMoveRight.classList.add("pressed");
+            this._syncBoatDirection();
+            return;
+          }
           if (e.code === "Space" || e.code === "ArrowDown") {
             e.preventDefault();
             this.sound.unlock();
             this.engine.launchHook();
           }
         });
+        global.addEventListener("keyup", (e) => {
+          if (e.code === "ArrowLeft" || e.code === "KeyA") {
+            this._keys.left = false;
+            if (this.dom.btnMoveLeft) this.dom.btnMoveLeft.classList.remove("pressed");
+            this._syncBoatDirection();
+          } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+            this._keys.right = false;
+            if (this.dom.btnMoveRight) this.dom.btnMoveRight.classList.remove("pressed");
+            this._syncBoatDirection();
+          }
+        });
+        global.addEventListener("blur", () => {
+          this._keys.left = false;
+          this._keys.right = false;
+          this._syncBoatDirection();
+        });
         global.addEventListener("resize", () => {
           if (this.engine) this.engine.resize();
+          this._autoFitQuestionAndOptions();
         });
         this._eventsBound = true;
       }
@@ -3639,18 +3895,63 @@
       if (this.dom.questionText) {
         this.dom.questionText.textContent = q.question;
       }
+      if (this.dom.reviewBadge) {
+        this.dom.reviewBadge.classList.toggle("hidden", !q.isReview);
+      }
       if (this.dom.frenzyBadge) {
         this.dom.frenzyBadge.classList.toggle("hidden", !isFrenzy);
       }
 
       this._renderOptions(q);
+      this._autoFitQuestionAndOptions();
       this._renderStatus();
       this.engine.loadQuestion(q, isFrenzy, this.currentIndex, this.questions.length);
 
-      if (this.currentIndex === 3) {
+      if (q.isReview) {
+        this._showToast("🔁 Review Question! Catch the right answer to master it!", "info");
+      } else if (this.currentIndex === 3) {
         this.sound.setBgmMode("frenzy");
         this.sound.playFrenzyStart();
         this._showToast("🔥 FRENZY MODE! 8 Fish — Watch out for decoy fish!", "bonus");
+      }
+    },
+
+    /** Dynamically scales question & option font sizes so text NEVER overflows or needs scrolling. */
+    _autoFitQuestionAndOptions: function () {
+      const box = this.dom.questionBox;
+      const qEl = this.dom.questionText;
+      if (box && qEl) {
+        const availH = box.clientHeight - 8;
+        if (availH > 10) {
+          let size = 17;
+          const minSize = 9.5;
+          qEl.style.fontSize = `${size}px`;
+          qEl.style.lineHeight = "1.28";
+          while (size > minSize && (box.scrollHeight > box.clientHeight || qEl.scrollHeight > availH)) {
+            size -= 0.5;
+            qEl.style.fontSize = `${size}px`;
+            qEl.style.lineHeight = size <= 12.5 ? "1.12" : "1.2";
+          }
+        }
+      }
+
+      if (this.dom.optionsGrid) {
+        const cards = this.dom.optionsGrid.querySelectorAll(".option-card");
+        cards.forEach((card) => {
+          const textEl = card.querySelector(".option-text");
+          if (!textEl) return;
+          const maxH = card.clientHeight - 8;
+          if (maxH <= 10) return;
+          let size = 13.5;
+          const minSize = 9.5;
+          textEl.style.fontSize = `${size}px`;
+          textEl.style.lineHeight = "1.18";
+          while (size > minSize && (textEl.scrollHeight > maxH || card.scrollWidth > card.clientWidth)) {
+            size -= 0.5;
+            textEl.style.fontSize = `${size}px`;
+            textEl.style.lineHeight = "1.1";
+          }
+        });
       }
     },
 
@@ -3696,6 +3997,12 @@
       this._renderTimer();
       if (this.dom.scoreText) {
         this.dom.scoreText.textContent = String(this.score);
+      }
+      if (this.dom.bestText) {
+        this.dom.bestText.textContent = `${this.bestQuestions} Qs`;
+      }
+      if (this.dom.bestBadge) {
+        this.dom.bestBadge.classList.toggle("new-record", this.recordBrokenThisRound);
       }
       if (this.dom.comboText) {
         this.dom.comboText.textContent = `Combo x${this.combo}`;
@@ -3777,7 +4084,8 @@
 
     _onBonusCaught: function (subType, pos) {
       if (subType === "chest") {
-        // Chest restores +20s countdown, capped at timeLimitSeconds (01:00)
+        this.chestsCaught += 1;
+        // Chest restores +20s countdown, capped at timeLimitSeconds (02:00)
         const before = this.remainingSeconds;
         this.remainingSeconds = Math.min(this.timeLimitSeconds, this.remainingSeconds + 20);
         const added = this.remainingSeconds - before;
@@ -3808,6 +4116,7 @@
       // Frenzy Mode decoy fish (no letter): -10 pts, combo reset, removed from water
       if (fish.isDecoy) {
         this.combo = 0;
+        this.engine.setComboLevel(0);
         this.engine.breakCombo();
         this.score = Math.max(0, this.score - 10);
         this.engine.playAnglerAnim("sad");
@@ -3828,36 +4137,78 @@
         this.completedCount += 1;
         this.combo += 1;
         if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+        this.engine.setComboLevel(this.combo);
         if (!this.currentQuestionHasMistake) this.firstTryCorrectCount += 1;
+        if (q.isReview && !this.currentQuestionHasMistake) {
+          this.mistakesClearedCount += 1;
+        }
+
+        // Mistake auto re-queue: if student missed this question earlier, append it to end of queue once for review!
+        let appendedReview = false;
+        if (this.currentQuestionHasMistake && !q.isReview && !this.requeuedIds.has(q.id)) {
+          this.requeuedIds.add(q.id);
+          const reviewCopy = this._shuffleQuestionOptions(q);
+          reviewCopy.isReview = true;
+          this.questions.push(reviewCopy);
+          appendedReview = true;
+        }
 
         const comboBonus = (this.combo - 1) * 20;
-        const gained = 100 + comboBonus;
-        this.score += gained;
+        let gained = 100 + comboBonus;
 
-        if (this.combo >= 2) {
+        // Account Best Record check: ONE-TIME 2x bonus right at the moment the player breaks their previous record!
+        let brokeRecordNow = false;
+        if (
+          this.prevBestQuestions > 0 &&
+          !this.recordBrokenThisRound &&
+          this.completedCount > this.prevBestQuestions
+        ) {
+          brokeRecordNow = true;
+          this.recordBrokenThisRound = true;
+          this.recordBonusPoints = gained;
+          gained *= 2;
+        }
+
+        if (this.completedCount > this.bestQuestions) {
+          this.bestQuestions = this.completedCount;
+          this._saveAccountRecord();
+        }
+
+        this.score += gained;
+        if (this.score > this.bestScore) {
+          this.bestScore = this.score;
+          this._saveAccountRecord();
+        }
+
+        if (brokeRecordNow) {
+          this.sound.playCombo(5);
+        } else if (this.combo >= 2) {
           this.sound.playCombo(this.combo);
         } else {
           this.sound.playCorrect();
         }
         this.engine.removeFish(fish);
         this.engine.spawnSuccessCoins(pos.x, pos.y + 18);
-        this.engine.triggerCorrectCelebration(gained, this.combo);
+        this.engine.triggerCorrectCelebration(gained, this.combo, brokeRecordNow);
 
         this._markOptionCorrect(letter);
         this._renderStatus();
-        if (this.combo >= 2 && this.dom.comboText) {
-          this.dom.comboText.classList.remove("burst");
-          void this.dom.comboText.offsetWidth;
-          this.dom.comboText.classList.add("burst");
-          setTimeout(() => this.dom.comboText && this.dom.comboText.classList.remove("burst"), 560);
-        }
         if (this.dom.scorePill) {
           this.dom.scorePill.classList.remove("pop");
           void this.dom.scorePill.offsetWidth;
           this.dom.scorePill.classList.add("pop");
           setTimeout(() => this.dom.scorePill && this.dom.scorePill.classList.remove("pop"), 380);
         }
-        this._showToast(`Correct! +${gained} pts`, "success");
+
+        if (brokeRecordNow) {
+          this._showToast(`🏆 NEW RECORD (${this.completedCount} Qs)! 2× Bonus +${gained} pts!`, "bonus");
+        } else if (appendedReview) {
+          this._showToast(`Correct! +${gained} pts · Added to Q${this.questions.length} for review`, "success");
+        } else if (this.combo === 3) {
+          this._showToast(`⚡ GOLDEN HOOK UNLOCKED! Faster reeling +${gained} pts!`, "bonus");
+        } else {
+          this._showToast(`Correct! +${gained} pts`, "success");
+        }
 
         setTimeout(() => {
           if (!this.isRunning) return;
@@ -3875,6 +4226,7 @@
       } else {
         this.currentQuestionHasMistake = true;
         this.combo = 0;
+        this.engine.setComboLevel(0);
         this.engine.breakCombo();
         this.score = Math.max(0, this.score - 20);
         this.engine.playAnglerAnim("sad");
@@ -3956,6 +4308,51 @@
       }
       if (this.dom.resultMaxCombo) this.dom.resultMaxCombo.textContent = String(this.maxCombo);
 
+      // Update & save final account best record
+      const brokeScoreRecord = this.prevBestScore > 0 && this.score > this.prevBestScore;
+      if (completed > this.bestQuestions) this.bestQuestions = completed;
+      if (this.score > this.bestScore) this.bestScore = this.score;
+      this._saveAccountRecord();
+
+      // Render Record Comparison Banner
+      if (this.dom.recordBanner) {
+        if (this.recordBrokenThisRound) {
+          this.dom.recordBanner.textContent = `🏆 NEW RECORD! ${this.prevBestQuestions} → ${completed} Questions (+${this.recordBonusPoints} pts 2× Bonus!) · Best Score: ${this.bestScore}`;
+          this.dom.recordBanner.className = "record-banner broken";
+        } else if (brokeScoreRecord) {
+          this.dom.recordBanner.textContent = `⭐ NEW HIGH SCORE! ${this.prevBestScore} → ${this.score} pts · Best Questions: ${this.bestQuestions} Qs`;
+          this.dom.recordBanner.className = "record-banner broken";
+        } else {
+          this.dom.recordBanner.textContent = `🏆 Personal Best: ${this.bestQuestions} Qs · High Score: ${this.bestScore} pts`;
+          this.dom.recordBanner.className = "record-banner";
+        }
+      }
+
+      // Compute & render light achievement badges
+      const achievements = [];
+      if (this.recordBrokenThisRound) achievements.push("🏆 Record Breaker");
+      if (completed > 0 && mistakes.length === 0 && completed >= total) achievements.push("🎯 Flawless Master");
+      if (this.maxCombo >= 5) achievements.push("👑 Unstoppable x5");
+      else if (this.maxCombo >= 3) achievements.push("⚡ Golden Hook (x3+)");
+      if (this.chestsCaught >= 2) achievements.push("🎁 Treasure Hunter");
+      if (this.mistakesClearedCount >= 1) achievements.push("🔁 Mistake Master");
+      if (this.score >= 1000) achievements.push("⭐ 1,000+ Club");
+
+      if (this.dom.achievementBar) {
+        this.dom.achievementBar.innerHTML = "";
+        if (achievements.length > 0) {
+          achievements.forEach((label) => {
+            const chip = document.createElement("span");
+            chip.className = "achievement-chip";
+            chip.textContent = label;
+            this.dom.achievementBar.appendChild(chip);
+          });
+          this.dom.achievementBar.classList.remove("hidden");
+        } else {
+          this.dom.achievementBar.classList.add("hidden");
+        }
+      }
+
       this._renderMistakeNotebook(mistakes, completed, total);
 
       if (this.dom.resultModal) {
@@ -3963,9 +4360,11 @@
       }
 
       const resultPayload = {
+        userId: this.userId,
         subject: this.config.subject || "Subject",
         finishReason: reason,
         totalQuestions: total,
+        initialQuestions: this.initialQuestionCount,
         completedQuestions: completed,
         score: this.score,
         stars,
@@ -3975,6 +4374,12 @@
         firstTryCorrectCount: this.firstTryCorrectCount,
         firstTryAccuracy: accuracy,
         maxCombo: this.maxCombo,
+        bestQuestions: this.bestQuestions,
+        bestScore: this.bestScore,
+        brokeQuestionRecord: this.recordBrokenThisRound,
+        brokeScoreRecord,
+        recordBonusPoints: this.recordBonusPoints,
+        achievements,
         mistakeQuestionIds: mistakes.map((m) => m.id),
         mistakes
       };

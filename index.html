@@ -61,7 +61,9 @@
         <div class="status-left">
           <span id="subject-badge" class="pill subject">SEJ (Sejarah)</span>
           <span id="progress-text" class="pill">Question 1 / 10</span>
+          <span id="review-badge" class="pill review hidden">🔁 REVIEW</span>
           <span id="timer-pill" class="pill timer">⏱ <span id="timer-text">02:00</span></span>
+          <span id="best-badge" class="pill best">🏆 Best: <span id="best-text">0 Qs</span></span>
           <span id="frenzy-badge" class="pill frenzy hidden">🔥 FRENZY</span>
         </div>
         <div class="status-right">
@@ -101,7 +103,11 @@
       </div>
 
       <div id="feedback-toast" class="feedback-toast"></div>
-      <div class="controls-hint">Click anywhere or press Space / Down Arrow to cast hook</div>
+      <div class="boat-controls" aria-label="Move Boat Controls">
+        <button id="move-left-btn" class="boat-move-btn" title="Move Boat Left (← / A)" aria-label="Move Boat Left">◀</button>
+        <button id="move-right-btn" class="boat-move-btn" title="Move Boat Right (→ / D)" aria-label="Move Boat Right">▶</button>
+      </div>
+      <div class="controls-hint">Move Boat: ← → / A D &nbsp;·&nbsp; Cast Hook: Click / Space / ↓</div>
     </main>
   </div>
 
@@ -129,11 +135,11 @@
         <div class="tutorial-step">
           <div class="step-num">2</div>
           <div class="step-visual">
-            <span class="step-emoji">🎯</span>
+            <span class="step-key">← → / A D</span>
             <span class="step-key">SPACE / CLICK</span>
           </div>
-          <div class="step-title">Cast Hook &amp; Avoid Traps</div>
-          <p class="step-desc">Click anywhere or press <strong>Space / ↓</strong> to cast. Watch out for heavy <strong>seaweed</strong> and unlettered <strong>decoy fish</strong>!</p>
+          <div class="step-title">Sail Boat &amp; Cast Hook</div>
+          <p class="step-desc">Use <strong>← → / A D</strong> (or bottom-left arrows) to move your boat, then <strong>Click / Space / ↓</strong> to cast! Avoid <strong>seaweed</strong> &amp; <strong>decoy fish</strong>.</p>
         </div>
 
         <div class="tutorial-step">
@@ -221,6 +227,9 @@
           <div id="result-max-combo" class="stat-value">0</div>
         </div>
       </div>
+
+      <div id="record-banner" class="record-banner hidden"></div>
+      <div id="achievement-bar" class="achievement-bar hidden"></div>
 
       <div class="mistake-section-title">Mistake Review</div>
       <div id="mistake-list" class="mistake-list"></div>

@@ -980,17 +980,17 @@ body {
   100% { transform: translate3d(135vw, 0, 0); opacity: 0; }
 }
 
-/* Animated rolling ocean surface waves locked to background-lake-v1 waterline (21% Y) */
+/* Animated rolling ocean surface waves locked to background-lake-v1 waterline (20.0% Y) */
 .home-waves {
   position: absolute;
-  top: 18%;
+  top: 17.2%;
   left: 0;
   right: 0;
-  height: 7.5%;
+  height: 6.2%;
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 70%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 70%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 28%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 28%, #000 68%, transparent 100%);
 }
 
 .wave-layer {
@@ -1004,16 +1004,16 @@ body {
 }
 
 .wave-back {
-  top: 4%;
-  opacity: 0.45;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,48 C150,90 350,8 600,48 C850,88 1050,10 1200,48 L1200,120 L0,120 Z' fill='%2338bdf8' fill-opacity='0.55'/%3E%3Cpath d='M0,48 C150,90 350,8 600,48 C850,88 1050,10 1200,48' fill='none' stroke='%23e0f2fe' stroke-width='4' stroke-opacity='0.7'/%3E%3C/svg%3E");
+  top: 0%;
+  opacity: 0.55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,56 C150,86 350,24 600,56 C850,88 1050,26 1200,56 L1200,120 L0,120 Z' fill='%2338bdf8' fill-opacity='0.22'/%3E%3Cpath d='M0,56 C150,86 350,24 600,56 C850,88 1050,26 1200,56' fill='none' stroke='%23e0f2fe' stroke-width='4.5' stroke-opacity='0.72'/%3E%3C/svg%3E");
   animation: waveScrollBack 11s linear infinite, waveBob 4.2s ease-in-out infinite;
 }
 
 .wave-front {
-  top: 18%;
-  opacity: 0.55;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,56 C180,14 420,96 600,56 C780,16 1020,96 1200,56 L1200,120 L0,120 Z' fill='%230ea5e9' fill-opacity='0.42'/%3E%3Cpath d='M0,56 C180,14 420,96 600,56 C780,16 1020,96 1200,56' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-opacity='0.78'/%3E%3C/svg%3E");
+  top: 14%;
+  opacity: 0.65;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,62 C180,28 420,94 600,62 C780,30 1020,94 1200,62 L1200,120 L0,120 Z' fill='%230ea5e9' fill-opacity='0.18'/%3E%3Cpath d='M0,62 C180,28 420,94 600,62 C780,30 1020,94 1200,62' fill='none' stroke='%23ffffff' stroke-width='5' stroke-opacity='0.82'/%3E%3C/svg%3E");
   animation: waveScrollFront 7.5s linear infinite, waveBob 3.2s ease-in-out infinite reverse;
 }
 

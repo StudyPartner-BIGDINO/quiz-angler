@@ -1236,15 +1236,47 @@
 
     _initBubbles() {
       this.bubbles = [];
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 24; i++) {
         this.bubbles.push({
           x: Math.random(),
-          y: 0.3 + Math.random() * 0.65,
-          r: 2 + Math.random() * 3.5,
-          speed: 0.02 + Math.random() * 0.03,
+          y: 0.28 + Math.random() * 0.68,
+          r: 2 + Math.random() * 3.8,
+          speed: 0.02 + Math.random() * 0.032,
           wobble: Math.random() * Math.PI * 2
         });
       }
+      // Subtle distant background fish schools (purely atmospheric, non-catchable)
+      this.ambientSchools = [
+        {
+          x: 0.18,
+          y: 0.44,
+          dir: 1,
+          speed: 0.022,
+          scale: 1.0,
+          offsets: [
+            { dx: 0, dy: 0 },
+            { dx: -24, dy: -11 },
+            { dx: -28, dy: 12 },
+            { dx: -52, dy: -4 },
+            { dx: -56, dy: 16 }
+          ]
+        },
+        {
+          x: 0.82,
+          y: 0.72,
+          dir: -1,
+          speed: 0.017,
+          scale: 0.85,
+          offsets: [
+            { dx: 0, dy: 0 },
+            { dx: 22, dy: -9 },
+            { dx: 26, dy: 10 },
+            { dx: 48, dy: -2 },
+            { dx: 52, dy: 14 },
+            { dx: 72, dy: 4 }
+          ]
+        }
+      ];
     }
 
     resize() {
@@ -1571,15 +1603,23 @@
       const laneOrder = shuffleArray([0, 1, 2, 3]);
       const letters = ["A", "B", "C", "D"];
       const lanes = this._laneMetrics();
-      const drawW = clamp(lanes.height * 1.35, 70, 130);
+      const drawW = clamp(lanes.height * 1.48, 86, 152);
       const drawH = drawW * (FISH.frameH / FISH.frameW);
-      const margin = drawW * 0.7;
+      const margin = drawW * 0.72;
+
+      // Differentiated natural species sizes so sleek fish feel full & predators stand out!
+      const answerScales = {
+        A: 1.22, // Sebarau (medium-large sleek)
+        B: 1.08, // Tilapia (plump & tall)
+        C: 1.20, // Patin (medium-large silver)
+        D: 1.34  // Haruan (long slender body)
+      };
 
       const makeFish = (letter, laneIndex, isDecoy, xOverride = null, speciesMeta = null) => {
         const baseY = lanes.top + lanes.height * (laneIndex + 0.5);
         const dir = Math.random() < 0.5 ? 1 : -1;
         const speedBoost = speciesMeta ? speciesMeta.speedBoost : 0;
-        const sizeScale = speciesMeta ? speciesMeta.sizeScale : 1;
+        const sizeScale = speciesMeta ? speciesMeta.sizeScale : (answerScales[letter] || 1);
         const fDrawW = drawW * sizeScale;
         const fDrawH = drawH * sizeScale;
         const speed = (isDecoy ? 92 : 78) + speedBoost + Math.random() * (isFrenzy ? 62 : 52);
@@ -1603,8 +1643,8 @@
           dir,
           drawW: fDrawW,
           drawH: fDrawH,
-          radius: fDrawW * 0.34,
-          hangOffset: fDrawW * 0.36,
+          radius: Math.min(fDrawW * 0.30, 52),
+          hangOffset: fDrawW * 0.34,
           waveAmp: 5 + Math.random() * 5,
           waveFreq: 1.8 + Math.random() * 1.2,
           wavePhase: Math.random() * Math.PI * 2,
@@ -1621,14 +1661,14 @@
       // Q4+ Frenzy Mode: 4 decoys (2 Toman + 2 Catfish -> 8 fish total!)
       const decoyRoster = this.isFrenzy
         ? [
-            { fishKey: "fishToman", name: "Toman", penalty: 15, speedBoost: 24, sizeScale: 1.18 },
-            { fishKey: "fishCatfish", name: "Catfish", penalty: 10, speedBoost: 4, sizeScale: 1.14 },
-            { fishKey: "fishToman", name: "Toman", penalty: 15, speedBoost: 20, sizeScale: 1.15 },
-            { fishKey: "fishCatfish", name: "Catfish", penalty: 10, speedBoost: 8, sizeScale: 1.12 }
+            { fishKey: "fishToman", name: "Toman", penalty: 15, speedBoost: 24, sizeScale: 1.46 },
+            { fishKey: "fishCatfish", name: "Catfish", penalty: 10, speedBoost: 4, sizeScale: 1.32 },
+            { fishKey: "fishToman", name: "Toman", penalty: 15, speedBoost: 20, sizeScale: 1.40 },
+            { fishKey: "fishCatfish", name: "Catfish", penalty: 10, speedBoost: 8, sizeScale: 1.28 }
           ]
         : [
-            { fishKey: "fishToman", name: "Toman", penalty: 15, speedBoost: 16, sizeScale: 1.16 },
-            { fishKey: "fishCatfish", name: "Catfish", penalty: 10, speedBoost: 0, sizeScale: 1.12 }
+            { fishKey: "fishToman", name: "Toman", penalty: 15, speedBoost: 16, sizeScale: 1.44 },
+            { fishKey: "fishCatfish", name: "Catfish", penalty: 10, speedBoost: 0, sizeScale: 1.30 }
           ];
 
       const decoyLanes = shuffleArray([0, 1, 2, 3]);
@@ -1645,44 +1685,45 @@
       });
 
       const placed = [];
+      const wideExtra = this.width >= 1000 ? 1 : 0;
 
-      // Spawn 2-3 seaweed obstacles (heavy drag ~1.5-2s delay, no score penalty)
+      // Spawn 2-3 (3-4 on wide screens) seaweed obstacles (heavy drag ~1.5-2s delay, no score penalty)
       this.obstacles = [];
-      const seaweedCount = 2 + Math.floor(Math.random() * 2);
+      const seaweedCount = 2 + wideExtra + Math.floor(Math.random() * 2);
       for (let i = 0; i < seaweedCount; i++) {
-        const pos = this._sampleUnderwaterPos(placed, 74, lanes);
+        const pos = this._sampleUnderwaterPos(placed, 78, lanes);
         placed.push(pos);
         this.obstacles.push({
           kind: "obstacle",
           subType: "seaweed",
           x: pos.x,
           y: pos.y,
-          radius: 22,
-          hangOffset: 18,
+          radius: 25,
+          hangOffset: 20,
           retractMultiplier: 0.25,
           alive: true
         });
       }
 
-      // Spawn 2-3 treasure chests (+20s time recovery, capped) + 1-2 starfish (high bonus score)
+      // Spawn 2-3 (3-4 on wide screens) treasure chests (+20s) + 1-2 (2-3 on wide) starfish (+150 pts)
       this.bonuses = [];
-      const chestCount = 2 + Math.floor(Math.random() * 2);
+      const chestCount = 2 + wideExtra + Math.floor(Math.random() * 2);
       for (let i = 0; i < chestCount; i++) {
-        const pos = this._sampleUnderwaterPos(placed, 74, lanes);
+        const pos = this._sampleUnderwaterPos(placed, 78, lanes);
         placed.push(pos);
         this.bonuses.push({
           kind: "bonus",
           subType: "chest",
           x: pos.x,
           y: pos.y,
-          radius: 21,
+          radius: 22,
           hangOffset: 18,
           retractMultiplier: 1.4,
           alive: true
         });
       }
 
-      const starfishCount = 1 + Math.floor(Math.random() * 2);
+      const starfishCount = 1 + wideExtra + Math.floor(Math.random() * 2);
       for (let i = 0; i < starfishCount; i++) {
         const pos = this._sampleUnderwaterPos(placed, 74, lanes);
         placed.push(pos);
@@ -2066,6 +2107,15 @@
         });
       }
 
+      if (this.ambientSchools) {
+        for (const sc of this.ambientSchools) {
+          sc.x += sc.dir * sc.speed * dt;
+          if (sc.dir > 0 && sc.x > 1.15) sc.x = -0.15;
+          if (sc.dir < 0 && sc.x < -0.15) sc.x = 1.15;
+        }
+      }
+
+      this._drawAmbientReady = true;
       const surfaceRatio = this.surfaceY / this.height;
       for (const b of this.bubbles) {
         b.y -= b.speed * dt;
@@ -2348,6 +2398,7 @@
 
       this._drawBackground(ctx, w, h);
       this._drawLighting(ctx, w, h);
+      this._drawAmbientSchools(ctx, w, h);
       this._drawSwimLanes(ctx, w);
       this._drawAimingLine(ctx, w, h);
       this._drawObstacles(ctx);
@@ -2371,6 +2422,41 @@
         x: SUN.x * (this.bgScaleX || this.width / 1536),
         y: SUN.y * (this.bgScaleY || this.height / 1024)
       };
+    }
+
+    /** Subtle translucent deep-water fish school silhouettes for rich wide-screen atmosphere. */
+    _drawAmbientSchools(ctx, w, h) {
+      if (!this.ambientSchools) return;
+      ctx.save();
+      ctx.fillStyle = "rgba(186, 230, 253, 0.14)";
+      for (const sc of this.ambientSchools) {
+        const baseX = sc.x * w;
+        const baseY = this.surfaceY + (h - this.surfaceY) * sc.y;
+        const bobY = Math.sin(this.elapsedTime * 1.4 + sc.y * 10) * 6;
+        for (let i = 0; i < sc.offsets.length; i++) {
+          const o = sc.offsets[i];
+          const fx = baseX + o.dx * sc.scale;
+          const fy = baseY + o.dy * sc.scale + Math.sin(this.elapsedTime * 2.2 + i) * 3 + bobY;
+          const rx = 11 * sc.scale;
+          const ry = 4.6 * sc.scale;
+          ctx.save();
+          ctx.translate(fx, fy);
+          if (sc.dir < 0) ctx.scale(-1, 1);
+          // Sleek silhouette body + forked tail
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-rx * 0.85, 0);
+          ctx.lineTo(-rx * 1.55, -ry * 1.05);
+          ctx.lineTo(-rx * 1.35, 0);
+          ctx.lineTo(-rx * 1.55, ry * 1.05);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
     }
 
     /** Natural lighting layer (behind fish, angler and letters so they stay readable). */
@@ -2769,7 +2855,7 @@
         const sh = sheet.height / rows;
         const col = idx % cols;
         const row = Math.floor(idx / cols);
-        const size = 66;
+        const size = 80;
         ctx.drawImage(sheet, col * sw, row * sh, sw, sh, -size / 2, -size / 2, size, size);
       } else {
         ctx.strokeStyle = "#16A34A";

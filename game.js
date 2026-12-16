@@ -27,7 +27,7 @@
       shinyBonus: 0,
       imgKey: "boat",
       frontKey: "boatFront",
-      imgSrc: "PIC/boat-wooden-v1.png",
+      imgSrc: "PIC/boats/boat-wooden-v1.png",
       scaleMult: 1.0,
       offsetX: 0,
       offsetY: 0,
@@ -43,10 +43,10 @@
       coinMult: 1.0,
       shinyBonus: 0,
       imgKey: "boat_bamboo",
-      imgSrc: "PIC/boat-bamboo-raft-v1.png",
-      scaleMult: 1.0,
-      offsetX: 6,
-      offsetY: 5,
+      imgSrc: "PIC/boats/boat-bamboo-raft-v1.png",
+      scaleMult: 1.05,
+      offsetX: 10,
+      offsetY: 15,
       frontCutY: null
     },
     {
@@ -59,10 +59,10 @@
       coinMult: 1.0,
       shinyBonus: 0,
       imgKey: "boat_banana",
-      imgSrc: "PIC/boat-banana-v1.png",
-      scaleMult: 1.04,
-      offsetX: 2,
-      offsetY: 3,
+      imgSrc: "PIC/boats/boat-banana-v1.png",
+      scaleMult: 1.06,
+      offsetX: 4,
+      offsetY: 10,
       frontCutY: null
     },
     {
@@ -75,7 +75,7 @@
       coinMult: 1.0,
       shinyBonus: 0,
       imgKey: "boat_speedboat",
-      imgSrc: "PIC/boat-speedboat-v1.png",
+      imgSrc: "PIC/boats/boat-speedboat-v1.png",
       scaleMult: 1.06,
       offsetX: 4,
       offsetY: -5,
@@ -91,7 +91,7 @@
       coinMult: 1.15,
       shinyBonus: 0,
       imgKey: "boat_steamboat",
-      imgSrc: "PIC/boat-steamboat-v1.png",
+      imgSrc: "PIC/boats/boat-steamboat-v1.png",
       scaleMult: 1.24,
       offsetX: -32,
       offsetY: -28,
@@ -107,7 +107,7 @@
       coinMult: 1.2,
       shinyBonus: 0.08,
       imgKey: "boat_pearl",
-      imgSrc: "PIC/boat-pearl-shell-v1.png",
+      imgSrc: "PIC/boats/boat-pearl-shell-v1.png",
       scaleMult: 1.2,
       offsetX: -14,
       offsetY: -24,
@@ -123,7 +123,7 @@
       coinMult: 1.2,
       shinyBonus: 0.04,
       imgKey: "boat_viking",
-      imgSrc: "PIC/boat-viking-longship-v1.png",
+      imgSrc: "PIC/boats/boat-viking-longship-v1.png",
       scaleMult: 1.28,
       offsetX: -16,
       offsetY: -32,
@@ -139,7 +139,7 @@
       coinMult: 1.32,
       shinyBonus: 0.05,
       imgKey: "boat_pirate",
-      imgSrc: "PIC/boat-pirate-v1.png",
+      imgSrc: "PIC/boats/boat-pirate-v1.png",
       scaleMult: 1.28,
       offsetX: -28,
       offsetY: -32,
@@ -155,7 +155,7 @@
       coinMult: 1.25,
       shinyBonus: 0.1,
       imgKey: "boat_ice",
-      imgSrc: "PIC/boat-ice-crystal-v1.png",
+      imgSrc: "PIC/boats/boat-ice-crystal-v1.png",
       scaleMult: 1.14,
       offsetX: 2,
       offsetY: -20,
@@ -171,7 +171,7 @@
       coinMult: 1.25,
       shinyBonus: 0.08,
       imgKey: "boat_space",
-      imgSrc: "PIC/boat-space-hover-v1.png",
+      imgSrc: "PIC/boats/boat-space-hover-v1.png",
       scaleMult: 1.2,
       offsetX: 0,
       offsetY: -24,
@@ -187,7 +187,7 @@
       coinMult: 1.35,
       shinyBonus: 0.15,
       imgKey: "boat_dragon",
-      imgSrc: "PIC/boat-golden-dragon-v1.png",
+      imgSrc: "PIC/boats/boat-golden-dragon-v1.png",
       scaleMult: 1.28,
       offsetX: -14,
       offsetY: -32,
@@ -203,7 +203,7 @@
       coinMult: 1.5,
       shinyBonus: 0.2,
       imgKey: "boat_palace",
-      imgSrc: "PIC/boat-golden-dragon-v2.png",
+      imgSrc: "PIC/boats/boat-golden-dragon-v2.png",
       scaleMult: 1.38,
       offsetX: -22,
       offsetY: -42,
@@ -224,7 +224,7 @@
       filter: "none",
       lineColor: "rgba(248, 250, 252, 0.95)",
       hookColor: "#E2E8F0",
-      imgSrc: "PIC/fishing-rod-v1.png"
+      imgSrc: "PIC/rods/fishing-rod-v1.png"
     },
     {
       id: "frost",
@@ -238,7 +238,7 @@
       filter: "hue-rotate(165deg) saturate(1.7) brightness(1.1)",
       lineColor: "#7DD3FC",
       hookColor: "#38BDF8",
-      imgSrc: "PIC/fishing-rod-v1.png"
+      imgSrc: "PIC/rods/fishing-rod-v1.png"
     },
     {
       id: "blaze",
@@ -252,7 +252,7 @@
       filter: "hue-rotate(-28deg) saturate(2.1) brightness(1.06)",
       lineColor: "#FDBA74",
       hookColor: "#FB923C",
-      imgSrc: "PIC/fishing-rod-v1.png"
+      imgSrc: "PIC/rods/fishing-rod-v1.png"
     },
     {
       id: "royal",
@@ -266,19 +266,19 @@
       filter: "sepia(0.9) saturate(2.5) hue-rotate(8deg) brightness(1.15)",
       lineColor: "#FEF08A",
       hookColor: "#FACC15",
-      imgSrc: "PIC/fishing-rod-v1.png"
+      imgSrc: "PIC/rods/fishing-rod-v1.png"
     }
   ];
 
   const FISHPEDIA_SPECIES = [
-    { id: "sebarau", name: "Sebarau", sheet: "PIC/sebarau-swim-v1/sebarau-swim-sheet.png", minKg: 1.2, maxKg: 5.8, source: "Option A Fish" },
-    { id: "tilapia", name: "Tilapia", sheet: "PIC/tilapia-swim-v1/tilapia-swim-sheet.png", minKg: 0.8, maxKg: 3.6, source: "Option B Fish" },
-    { id: "patin", name: "Patin", sheet: "PIC/patin-swim-v1/patin-swim-sheet.png", minKg: 2.0, maxKg: 8.5, source: "Option C Fish" },
-    { id: "haruan", name: "Haruan", sheet: "PIC/haruan-swim-v1/haruan-swim-sheet.png", minKg: 1.0, maxKg: 4.5, source: "Option D Fish" },
-    { id: "toman", name: "Giant Toman", sheet: "PIC/toman-swim-v1/toman-swim-sheet.png", minKg: 4.5, maxKg: 14.0, source: "✨ Mystery Fish" },
-    { id: "catfish", name: "River Catfish", sheet: "PIC/catfish-swim-v1/catfish-swim-sheet.png", minKg: 2.5, maxKg: 11.0, source: "✨ Mystery Fish" },
-    { id: "shark", name: "Reef Shark", sheet: "PIC/shark-swim-v1/shark-swim-sheet.png?v=2", minKg: 18.0, maxKg: 65.0, source: "✨ Mystery Fish" },
-    { id: "manta", name: "Manta Ray", sheet: "PIC/manta-swim-v1/manta-swim-sheet.png", minKg: 25.0, maxKg: 95.0, source: "✨ Mystery Fish" }
+    { id: "sebarau", name: "Sebarau", sheet: "PIC/fish/sebarau-swim-v1/sebarau-swim-sheet.png", minKg: 1.2, maxKg: 5.8, source: "Option A Fish" },
+    { id: "tilapia", name: "Tilapia", sheet: "PIC/fish/tilapia-swim-v1/tilapia-swim-sheet.png", minKg: 0.8, maxKg: 3.6, source: "Option B Fish" },
+    { id: "patin", name: "Patin", sheet: "PIC/fish/patin-swim-v1/patin-swim-sheet.png", minKg: 2.0, maxKg: 8.5, source: "Option C Fish" },
+    { id: "haruan", name: "Haruan", sheet: "PIC/fish/haruan-swim-v1/haruan-swim-sheet.png", minKg: 1.0, maxKg: 4.5, source: "Option D Fish" },
+    { id: "toman", name: "Giant Toman", sheet: "PIC/fish/toman-swim-v1/toman-swim-sheet.png", minKg: 4.5, maxKg: 14.0, source: "✨ Mystery Fish" },
+    { id: "catfish", name: "River Catfish", sheet: "PIC/fish/catfish-swim-v1/catfish-swim-sheet.png", minKg: 2.5, maxKg: 11.0, source: "✨ Mystery Fish" },
+    { id: "shark", name: "Reef Shark", sheet: "PIC/fish/shark-swim-v1/shark-swim-sheet.png?v=2", minKg: 18.0, maxKg: 65.0, source: "✨ Mystery Fish" },
+    { id: "manta", name: "Manta Ray", sheet: "PIC/fish/manta-swim-v1/manta-swim-sheet.png", minKg: 25.0, maxKg: 95.0, source: "✨ Mystery Fish" }
   ];
 
   // Fallback embedded copy of SEJ 10 questions so file:// double-click also works
@@ -987,22 +987,22 @@
     loadAll(onProgress) {
       const manifest = {
         background: { src: "PIC/background-lake-v1.png" },
-        boat: { src: "PIC/boat-wooden-v1.png", maxW: 700 },
-        boatFront: { src: "PIC/boat-wooden-v1-front.png", maxW: 700 },
-        rodStraight: { src: "PIC/fishing-rod-v1.png", maxW: 900 },
-        rodLight: { src: "PIC/fishing-rod-bend-light-v1.png", maxW: 900 },
-        rodStrong: { src: "PIC/fishing-rod-bend-strong-v1.png", maxW: 900 },
+        boat: { src: "PIC/boats/boat-wooden-v1.png", maxW: 700 },
+        boatFront: { src: "PIC/boats/boat-wooden-v1-front.png", maxW: 700 },
+        rodStraight: { src: "PIC/rods/fishing-rod-v1.png", maxW: 900 },
+        rodLight: { src: "PIC/rods/fishing-rod-bend-light-v1.png", maxW: 900 },
+        rodStrong: { src: "PIC/rods/fishing-rod-bend-strong-v1.png", maxW: 900 },
         anglerSeated: { src: "PIC/angler/angler-seated-v1.png", maxW: 800 },
         anglerCelebrate: { src: "PIC/angler/angler-celebrate-sheet-v1.png" },
         anglerSad: { src: "PIC/angler/angler-sad-sheet-v1.png" },
-        fishA: { src: "PIC/sebarau-swim-v1/sebarau-swim-sheet.png", maxW: 1024 },
-        fishB: { src: "PIC/tilapia-swim-v1/tilapia-swim-sheet.png", maxW: 1024 },
-        fishC: { src: "PIC/patin-swim-v1/patin-swim-sheet.png", maxW: 1024 },
-        fishD: { src: "PIC/haruan-swim-v1/haruan-swim-sheet.png", maxW: 1024 },
-        fishToman: { src: "PIC/toman-swim-v1/toman-swim-sheet.png", maxW: 1024 },
-        fishCatfish: { src: "PIC/catfish-swim-v1/catfish-swim-sheet.png", maxW: 1024 },
-        fishShark: { src: "PIC/shark-swim-v1/shark-swim-sheet.png?v=2", maxW: 1024 },
-        fishManta: { src: "PIC/manta-swim-v1/manta-swim-sheet.png", maxW: 1024 },
+        fishA: { src: "PIC/fish/sebarau-swim-v1/sebarau-swim-sheet.png", maxW: 1024 },
+        fishB: { src: "PIC/fish/tilapia-swim-v1/tilapia-swim-sheet.png", maxW: 1024 },
+        fishC: { src: "PIC/fish/patin-swim-v1/patin-swim-sheet.png", maxW: 1024 },
+        fishD: { src: "PIC/fish/haruan-swim-v1/haruan-swim-sheet.png", maxW: 1024 },
+        fishToman: { src: "PIC/fish/toman-swim-v1/toman-swim-sheet.png", maxW: 1024 },
+        fishCatfish: { src: "PIC/fish/catfish-swim-v1/catfish-swim-sheet.png", maxW: 1024 },
+        fishShark: { src: "PIC/fish/shark-swim-v1/shark-swim-sheet.png?v=2", maxW: 1024 },
+        fishManta: { src: "PIC/fish/manta-swim-v1/manta-swim-sheet.png", maxW: 1024 },
         seaweedSheet: { src: "PIC/seaweed-sway-v2/seaweed-sway-sheet.png", maxW: 1024 },
         starfishSheet: { src: "PIC/starfish-twitch-v1/starfish-twitch-sheet.png", maxW: 1024 },
         chest: { src: "PIC/treasure-chest-closed-v1.png", maxW: 256 },
@@ -3034,11 +3034,13 @@
       }
 
       // 3) Angler: seated idle image, or celebrate / sad sheet animation.
-      //    Clip below the boat hull so feet never poke out even during deep leans.
+      //    Only clip lower legs on hollow-hull boats; open-deck boats (Bamboo Raft, Banana Boat) show full shoes!
       ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, this.width, L.boat.y + bob + 50 * L.S);
-      ctx.clip();
+      if (!useCustom || boatCfg.frontCutY !== null) {
+        ctx.beginPath();
+        ctx.rect(0, 0, this.width, L.boat.y + bob + 50 * L.S);
+        ctx.clip();
+      }
       ctx.translate(pivotX, pivotY);
       ctx.rotate(bodyLean);
       let drewAngler = false;

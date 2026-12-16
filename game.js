@@ -14,7 +14,7 @@
     D: { color: "#EAB308", dark: "#A16207", fishKey: "fishD", speciesId: "haruan" }
   };
 
-  // Pre-wired Boat & Rod shop catalogs (ready for instant drop-in PNG replacement via imgSrc/frontSrc!)
+  // 12-Boat Upgrade Ladder (doubled pricing for engaging multi-round progression!)
   const SHOP_BOATS = [
     {
       id: "wood",
@@ -25,48 +25,189 @@
       speedMult: 1.0,
       coinMult: 1.0,
       shinyBonus: 0,
-      filter: "none",
+      imgKey: "boat",
+      frontKey: "boatFront",
       imgSrc: "PIC/boat-wooden-v1.png",
-      frontSrc: "PIC/boat-wooden-v1-front.png"
+      scaleMult: 1.0,
+      offsetX: 0,
+      offsetY: 0,
+      frontCutY: null
+    },
+    {
+      id: "bamboo",
+      name: "Bamboo Raft",
+      price: 160,
+      perkLabel: "+10% Boat Speed",
+      desc: "Light handcrafted bamboo raft with a cozy wooden stool.",
+      speedMult: 1.1,
+      coinMult: 1.0,
+      shinyBonus: 0,
+      imgKey: "boat_bamboo",
+      imgSrc: "PIC/boat-bamboo-raft-v1.png",
+      scaleMult: 1.0,
+      offsetX: 6,
+      offsetY: 5,
+      frontCutY: null
+    },
+    {
+      id: "banana",
+      name: "Banana Boat",
+      price: 300,
+      perkLabel: "+18% Boat Speed",
+      desc: "Bouncy bright-yellow inflatable banana cruiser!",
+      speedMult: 1.18,
+      coinMult: 1.0,
+      shinyBonus: 0,
+      imgKey: "boat_banana",
+      imgSrc: "PIC/boat-banana-v1.png",
+      scaleMult: 1.04,
+      offsetX: 2,
+      offsetY: 3,
+      frontCutY: null
     },
     {
       id: "speedboat",
       name: "Turbo Speedboat",
-      price: 180,
-      perkLabel: "+28% Boat Speed",
+      price: 520,
+      perkLabel: "+30% Boat Speed",
       desc: "Sail much faster to chase fishes & treasure chests!",
-      speedMult: 1.28,
+      speedMult: 1.3,
       coinMult: 1.0,
       shinyBonus: 0,
-      filter: "hue-rotate(175deg) saturate(1.45) brightness(1.08)",
-      imgSrc: "PIC/boat-wooden-v1.png",
-      frontSrc: "PIC/boat-wooden-v1-front.png"
+      imgKey: "boat_speedboat",
+      imgSrc: "PIC/boat-speedboat-v1.png",
+      scaleMult: 1.06,
+      offsetX: 4,
+      offsetY: -5,
+      frontCutY: 0.53
+    },
+    {
+      id: "steamboat",
+      name: "Paddle Steamboat",
+      price: 760,
+      perkLabel: "+15% Speed · +15% 🪙",
+      desc: "Classic red-and-gold river paddle steamer.",
+      speedMult: 1.15,
+      coinMult: 1.15,
+      shinyBonus: 0,
+      imgKey: "boat_steamboat",
+      imgSrc: "PIC/boat-steamboat-v1.png",
+      scaleMult: 1.24,
+      offsetX: -32,
+      offsetY: -28,
+      frontCutY: 0.62
+    },
+    {
+      id: "pearl",
+      name: "Pearl Shell",
+      price: 1040,
+      perkLabel: "+20% 🪙 · ✨ +8% Shiny",
+      desc: "Iridescent giant pearl shell blessed with Shiny luck!",
+      speedMult: 1.15,
+      coinMult: 1.2,
+      shinyBonus: 0.08,
+      imgKey: "boat_pearl",
+      imgSrc: "PIC/boat-pearl-shell-v1.png",
+      scaleMult: 1.2,
+      offsetX: -14,
+      offsetY: -24,
+      frontCutY: 0.54
+    },
+    {
+      id: "viking",
+      name: "Viking Longship",
+      price: 1360,
+      perkLabel: "+25% Speed · +20% 🪙",
+      desc: "Carved dragon-prow longship lined with warrior shields!",
+      speedMult: 1.25,
+      coinMult: 1.2,
+      shinyBonus: 0.04,
+      imgKey: "boat_viking",
+      imgSrc: "PIC/boat-viking-longship-v1.png",
+      scaleMult: 1.28,
+      offsetX: -16,
+      offsetY: -32,
+      frontCutY: 0.62
     },
     {
       id: "pirate",
       name: "Pirate Galleon",
-      price: 350,
-      perkLabel: "+30% Bonus Coins",
-      desc: "Plunder 30% extra coins from every catch & chest!",
-      speedMult: 1.12,
-      coinMult: 1.3,
+      price: 1700,
+      perkLabel: "+18% Speed · +32% 🪙",
+      desc: "Plunder 32% extra coins from every catch & chest!",
+      speedMult: 1.18,
+      coinMult: 1.32,
       shinyBonus: 0.05,
-      filter: "hue-rotate(-24deg) saturate(1.35) contrast(1.12) brightness(0.92)",
-      imgSrc: "PIC/boat-wooden-v1.png",
-      frontSrc: "PIC/boat-wooden-v1-front.png"
+      imgKey: "boat_pirate",
+      imgSrc: "PIC/boat-pirate-v1.png",
+      scaleMult: 1.28,
+      offsetX: -28,
+      offsetY: -32,
+      frontCutY: 0.64
     },
     {
-      id: "golden",
-      name: "Golden Dragon",
-      price: 600,
-      perkLabel: "+20% Speed · +25% 🪙 · ✨+",
-      desc: "Legendary golden vessel with higher Shiny Fish luck!",
-      speedMult: 1.2,
+      id: "ice",
+      name: "Ice Crystal Boat",
+      price: 2100,
+      perkLabel: "+25% Spd · +25% 🪙 · ✨+10%",
+      desc: "Mystic glacial crystal skiff radiating frosty fortune!",
+      speedMult: 1.25,
       coinMult: 1.25,
-      shinyBonus: 0.14,
-      filter: "sepia(0.85) saturate(2.4) hue-rotate(8deg) brightness(1.14)",
-      imgSrc: "PIC/boat-wooden-v1.png",
-      frontSrc: "PIC/boat-wooden-v1-front.png"
+      shinyBonus: 0.1,
+      imgKey: "boat_ice",
+      imgSrc: "PIC/boat-ice-crystal-v1.png",
+      scaleMult: 1.14,
+      offsetX: 2,
+      offsetY: -20,
+      frontCutY: 0.48
+    },
+    {
+      id: "space",
+      name: "Space Hovercraft",
+      price: 2600,
+      perkLabel: "+42% Boat Speed · +25% 🪙",
+      desc: "Fastest futuristic neon hovercraft on the ocean!",
+      speedMult: 1.42,
+      coinMult: 1.25,
+      shinyBonus: 0.08,
+      imgKey: "boat_space",
+      imgSrc: "PIC/boat-space-hover-v1.png",
+      scaleMult: 1.2,
+      offsetX: 0,
+      offsetY: -24,
+      frontCutY: 0.51
+    },
+    {
+      id: "dragon",
+      name: "Golden Dragon",
+      price: 3300,
+      perkLabel: "+30% Spd · +35% 🪙 · ✨+15%",
+      desc: "Majestic golden dragon boat brimming with treasure luck!",
+      speedMult: 1.3,
+      coinMult: 1.35,
+      shinyBonus: 0.15,
+      imgKey: "boat_dragon",
+      imgSrc: "PIC/boat-golden-dragon-v1.png",
+      scaleMult: 1.28,
+      offsetX: -14,
+      offsetY: -32,
+      frontCutY: 0.6
+    },
+    {
+      id: "palace",
+      name: "Imperial Dragon Palace",
+      price: 4400,
+      perkLabel: "+38% Spd · +50% 🪙 · ✨+20%",
+      desc: "Ultimate mythic royal dragon vessel with grand pavilion!",
+      speedMult: 1.38,
+      coinMult: 1.5,
+      shinyBonus: 0.2,
+      imgKey: "boat_palace",
+      imgSrc: "PIC/boat-golden-dragon-v2.png",
+      scaleMult: 1.38,
+      offsetX: -22,
+      offsetY: -42,
+      frontCutY: 0.65
     }
   ];
 
@@ -905,6 +1046,25 @@
       });
     }
 
+    /** Lazily loads & caches a shop boat sprite on demand so startup stays fast. */
+    ensureBoatImage(boatCfg) {
+      if (!boatCfg || !boatCfg.imgKey || !boatCfg.imgSrc) return;
+      const key = boatCfg.imgKey;
+      if (this.images[key] || this._loadingKeys && this._loadingKeys[key]) return;
+      if (!this._loadingKeys) this._loadingKeys = {};
+      this._loadingKeys[key] = true;
+      const img = new Image();
+      img.onload = () => {
+        this.dims[key] = { w: img.width, h: img.height };
+        this.images[key] = this._downscale(img, 760);
+        delete this._loadingKeys[key];
+      };
+      img.onerror = () => {
+        delete this._loadingKeys[key];
+      };
+      img.src = boatCfg.imgSrc;
+    }
+
     /** Step-halving downscale for high-quality sprites (drawImage only, no pixel reads). */
     _downscale(img, maxW) {
       if (img.width <= maxW) return img;
@@ -1601,6 +1761,9 @@
     setEquipment(boatCfg, rodCfg) {
       this.equippedBoat = boatCfg || SHOP_BOATS[0];
       this.equippedRod = rodCfg || SHOP_RODS[0];
+      if (this.assets && this.assets.ensureBoatImage) {
+        this.assets.ensureBoatImage(this.equippedBoat);
+      }
     }
 
     /** Eliminates up to 2 alive wrong answer fishes (for Mystery Box 50/50 reward). */
@@ -2817,21 +2980,25 @@
       if (!L) return;
       const bob = this.bob;
       const busy = this.isAnglerBusy();
-      const boatW = 2172 * L.boat.scale;
-      const boatH = 724 * L.boat.scale;
+      const boatCfg = this.equippedBoat || SHOP_BOATS[0];
+      const boatKey = boatCfg.imgKey && this.assets.images[boatCfg.imgKey] ? boatCfg.imgKey : "boat";
+      const useCustom = boatKey !== "boat";
+      const dim = this.assets.dims[boatKey] || { w: 2172, h: 724 };
+      const boatScale = L.boat.scale * (useCustom ? (boatCfg.scaleMult || 1) : 1);
+      const boatW = dim.w * boatScale;
+      const boatH = dim.h * boatScale;
       const shiftX = this.boatOffsetX || 0;
-      const boatCx = L.boat.x + shiftX + boatW * 0.5;
-      const boatCy = L.boat.y + bob + boatH * 0.55;
+      const offX = useCustom ? (boatCfg.offsetX || 0) * L.S : 0;
+      const offY = useCustom ? (boatCfg.offsetY || 0) * L.S : 0;
+      const boatCx = L.boat.x + shiftX + offX + boatW * 0.5;
+      const boatCy = L.boat.y + bob + offY + boatH * 0.55;
       const boatTilt = this.boatTilt || 0;
 
-      const boatFilter = (this.equippedBoat && this.equippedBoat.filter) || "none";
       // 1) Full boat behind the angler (far gunwale + interior), pitching gently with motion
       ctx.save();
       ctx.translate(boatCx, boatCy);
       ctx.rotate(boatTilt);
-      if (boatFilter !== "none") ctx.filter = boatFilter;
-      const hasBoat = this._drawSprite("boat", -boatW * 0.5, -boatH * 0.55, L.boat.scale);
-      ctx.filter = "none";
+      const hasBoat = this._drawSprite(boatKey, -boatW * 0.5, -boatH * 0.55, boatScale);
       if (!hasBoat) {
         ctx.fillStyle = "#92400E";
         ctx.beginPath();
@@ -2918,13 +3085,27 @@
 
       // 4) Front gunwale + hull in front of the angler's legs → angler sits INSIDE the boat
       if (hasBoat) {
-        ctx.save();
-        ctx.translate(boatCx, boatCy);
-        ctx.rotate(boatTilt);
-        if (boatFilter !== "none") ctx.filter = boatFilter;
-        this._drawSprite("boatFront", -boatW * 0.5, -boatH * 0.55, L.boat.scale);
-        ctx.filter = "none";
-        ctx.restore();
+        if (!useCustom) {
+          ctx.save();
+          ctx.translate(boatCx, boatCy);
+          ctx.rotate(boatTilt);
+          this._drawSprite("boatFront", -boatW * 0.5, -boatH * 0.55, L.boat.scale);
+          ctx.restore();
+        } else if (boatCfg.frontCutY) {
+          const bImg = this.assets.images[boatKey];
+          if (bImg) {
+            const cut = boatCfg.frontCutY;
+            const sy = Math.floor(bImg.height * cut);
+            const sh = bImg.height - sy;
+            const dy = -boatH * 0.55 + boatH * cut;
+            const dh = boatH * (1 - cut);
+            ctx.save();
+            ctx.translate(boatCx, boatCy);
+            ctx.rotate(boatTilt);
+            ctx.drawImage(bImg, 0, sy, bImg.width, sh, -boatW * 0.5, dy, boatW, dh);
+            ctx.restore();
+          }
+        }
       }
     }
 
@@ -4052,6 +4233,7 @@
       this._keys = { left: false, right: false };
       this._loadAccountRecord(merged);
       this._loadProfile(merged);
+      this.assets.ensureBoatImage(this._getEquippedBoat());
       this._renderCoinsUI(false);
       // Start with 0 power-ups: players must fish them up underwater to collect them
       this.powerups = { freezeFish: 0, freezeTime: 0, aim: 0 };

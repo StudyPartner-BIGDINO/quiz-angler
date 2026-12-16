@@ -8,11 +8,137 @@
   "use strict";
 
   const OPTION_META = {
-    A: { color: "#EF4444", dark: "#B91C1C", fishKey: "fishA" },
-    B: { color: "#F97316", dark: "#C2410C", fishKey: "fishB" },
-    C: { color: "#10B981", dark: "#047857", fishKey: "fishC" },
-    D: { color: "#EAB308", dark: "#A16207", fishKey: "fishD" }
+    A: { color: "#EF4444", dark: "#B91C1C", fishKey: "fishA", speciesId: "sebarau" },
+    B: { color: "#F97316", dark: "#C2410C", fishKey: "fishB", speciesId: "tilapia" },
+    C: { color: "#10B981", dark: "#047857", fishKey: "fishC", speciesId: "patin" },
+    D: { color: "#EAB308", dark: "#A16207", fishKey: "fishD", speciesId: "haruan" }
   };
+
+  // Pre-wired Boat & Rod shop catalogs (ready for instant drop-in PNG replacement via imgSrc/frontSrc!)
+  const SHOP_BOATS = [
+    {
+      id: "wood",
+      name: "Wooden Boat",
+      price: 0,
+      perkLabel: "Classic Starter",
+      desc: "Reliable wooden rowboat for lake & sea fishing.",
+      speedMult: 1.0,
+      coinMult: 1.0,
+      shinyBonus: 0,
+      filter: "none",
+      imgSrc: "PIC/boat-wooden-v1.png",
+      frontSrc: "PIC/boat-wooden-v1-front.png"
+    },
+    {
+      id: "speedboat",
+      name: "Turbo Speedboat",
+      price: 180,
+      perkLabel: "+28% Boat Speed",
+      desc: "Sail much faster to chase fishes & treasure chests!",
+      speedMult: 1.28,
+      coinMult: 1.0,
+      shinyBonus: 0,
+      filter: "hue-rotate(175deg) saturate(1.45) brightness(1.08)",
+      imgSrc: "PIC/boat-wooden-v1.png",
+      frontSrc: "PIC/boat-wooden-v1-front.png"
+    },
+    {
+      id: "pirate",
+      name: "Pirate Galleon",
+      price: 350,
+      perkLabel: "+30% Bonus Coins",
+      desc: "Plunder 30% extra coins from every catch & chest!",
+      speedMult: 1.12,
+      coinMult: 1.3,
+      shinyBonus: 0.05,
+      filter: "hue-rotate(-24deg) saturate(1.35) contrast(1.12) brightness(0.92)",
+      imgSrc: "PIC/boat-wooden-v1.png",
+      frontSrc: "PIC/boat-wooden-v1-front.png"
+    },
+    {
+      id: "golden",
+      name: "Golden Dragon",
+      price: 600,
+      perkLabel: "+20% Speed · +25% 🪙 · ✨+",
+      desc: "Legendary golden vessel with higher Shiny Fish luck!",
+      speedMult: 1.2,
+      coinMult: 1.25,
+      shinyBonus: 0.14,
+      filter: "sepia(0.85) saturate(2.4) hue-rotate(8deg) brightness(1.14)",
+      imgSrc: "PIC/boat-wooden-v1.png",
+      frontSrc: "PIC/boat-wooden-v1-front.png"
+    }
+  ];
+
+  const SHOP_RODS = [
+    {
+      id: "classic",
+      name: "Bamboo Rod",
+      price: 0,
+      perkLabel: "Classic Starter",
+      desc: "Balanced casting and reeling speed.",
+      extendMult: 1.0,
+      retractMult: 1.0,
+      coinBonus: 0,
+      filter: "none",
+      lineColor: "rgba(248, 250, 252, 0.95)",
+      hookColor: "#E2E8F0",
+      imgSrc: "PIC/fishing-rod-v1.png"
+    },
+    {
+      id: "frost",
+      name: "Frost-Tech Rod",
+      price: 150,
+      perkLabel: "+15% Reel Speed",
+      desc: "Icy cyan carbon rod that reels in catches faster.",
+      extendMult: 1.06,
+      retractMult: 1.15,
+      coinBonus: 0,
+      filter: "hue-rotate(165deg) saturate(1.7) brightness(1.1)",
+      lineColor: "#7DD3FC",
+      hookColor: "#38BDF8",
+      imgSrc: "PIC/fishing-rod-v1.png"
+    },
+    {
+      id: "blaze",
+      name: "Blaze Flame Rod",
+      price: 320,
+      perkLabel: "+25% Reel · +15% Cast",
+      desc: "Fiery turbo rod built for rapid-fire speed runs!",
+      extendMult: 1.15,
+      retractMult: 1.25,
+      coinBonus: 2,
+      filter: "hue-rotate(-28deg) saturate(2.1) brightness(1.06)",
+      lineColor: "#FDBA74",
+      hookColor: "#FB923C",
+      imgSrc: "PIC/fishing-rod-v1.png"
+    },
+    {
+      id: "royal",
+      name: "Royal Gold Rod",
+      price: 550,
+      perkLabel: "+32% Reel · +5 🪙/Catch",
+      desc: "Radiant golden rod that awards bonus coins every catch!",
+      extendMult: 1.2,
+      retractMult: 1.32,
+      coinBonus: 5,
+      filter: "sepia(0.9) saturate(2.5) hue-rotate(8deg) brightness(1.15)",
+      lineColor: "#FEF08A",
+      hookColor: "#FACC15",
+      imgSrc: "PIC/fishing-rod-v1.png"
+    }
+  ];
+
+  const FISHPEDIA_SPECIES = [
+    { id: "sebarau", name: "Sebarau", sheet: "PIC/sebarau-swim-v1/sebarau-swim-sheet.png", minKg: 1.2, maxKg: 5.8, source: "Option A Fish" },
+    { id: "tilapia", name: "Tilapia", sheet: "PIC/tilapia-swim-v1/tilapia-swim-sheet.png", minKg: 0.8, maxKg: 3.6, source: "Option B Fish" },
+    { id: "patin", name: "Patin", sheet: "PIC/patin-swim-v1/patin-swim-sheet.png", minKg: 2.0, maxKg: 8.5, source: "Option C Fish" },
+    { id: "haruan", name: "Haruan", sheet: "PIC/haruan-swim-v1/haruan-swim-sheet.png", minKg: 1.0, maxKg: 4.5, source: "Option D Fish" },
+    { id: "toman", name: "Giant Toman", sheet: "PIC/toman-swim-v1/toman-swim-sheet.png", minKg: 4.5, maxKg: 14.0, source: "✨ Mystery Fish" },
+    { id: "catfish", name: "River Catfish", sheet: "PIC/catfish-swim-v1/catfish-swim-sheet.png", minKg: 2.5, maxKg: 11.0, source: "✨ Mystery Fish" },
+    { id: "shark", name: "Reef Shark", sheet: "PIC/shark-swim-v1/shark-swim-sheet.png?v=2", minKg: 18.0, maxKg: 65.0, source: "✨ Mystery Fish" },
+    { id: "manta", name: "Manta Ray", sheet: "PIC/manta-swim-v1/manta-swim-sheet.png", minKg: 25.0, maxKg: 95.0, source: "✨ Mystery Fish" }
+  ];
 
   // Fallback embedded copy of SEJ 10 questions so file:// double-click also works
   const FALLBACK_CONFIG = {
@@ -1173,6 +1299,9 @@
       this.boatMoveDir = 0;
       this.boatWakeTimer = 0;
       this.comboLevel = 0;
+      this.equippedBoat = SHOP_BOATS[0];
+      this.equippedRod = SHOP_RODS[0];
+      this.mysteryFish = null;
 
       // Angler animation: null (idle, holding rod) or { type: 'celebrate'|'sad', t, duration }
       this.anglerAnim = null;
@@ -1469,6 +1598,47 @@
       this.comboLevel = Math.max(0, Number(combo) || 0);
     }
 
+    setEquipment(boatCfg, rodCfg) {
+      this.equippedBoat = boatCfg || SHOP_BOATS[0];
+      this.equippedRod = rodCfg || SHOP_RODS[0];
+    }
+
+    /** Eliminates up to 2 alive wrong answer fishes (for Mystery Box 50/50 reward). */
+    eliminateWrongFishes(correctLetter, maxCount = 2) {
+      const wrongAlive = shuffleArray(
+        this.fishes.filter((f) => f.alive && !f.isDecoy && f.letter !== correctLetter && this.hook.caughtItem !== f)
+      );
+      const removed = [];
+      for (let i = 0; i < Math.min(maxCount, wrongAlive.length); i++) {
+        const fish = wrongAlive[i];
+        fish.alive = false;
+        removed.push(fish.letter);
+        const burstColor = (OPTION_META[fish.letter] && OPTION_META[fish.letter].color) || "#94A3B8";
+        this._spawnBurst(fish.x, fish.y, burstColor, 16);
+        this.addFloatingText(fish.x, fish.y - 12, `50/50 Removed ${fish.letter}!`, "#FEF08A");
+      }
+      return removed;
+    }
+
+    triggerMysteryCelebration(title, sub) {
+      this.celebration = {
+        t: 0,
+        duration: 1.35,
+        points: 0,
+        combo: 0,
+        isCombo: false,
+        title,
+        sub,
+        gradTop: "#FFFFFF",
+        gradMid: "#FEF08A",
+        gradBot: "#F59E0B",
+        stroke: "#78350F",
+        ringColor: "rgba(250, 204, 21, 0.95)",
+        rayColor: "rgba(254, 240, 138, 0.78)"
+      };
+      this._spawnBurst(this.width * 0.5, this.height * 0.45, "#FACC15", 26);
+    }
+
     _rodTip() {
       const L = this.layout;
       const t = ROD_TIPS[this._rodState()];
@@ -1677,6 +1847,35 @@
         }
         this.fishes.push(makeFish(null, laneIndex, true, xPos, species));
       });
+
+      // Spawn rare fast-swimming ✨ Mystery Golden Fish (blind-box reward, NO A/B/C/D letter!)
+      // Guaranteed on Q2 and Q5 so players experience it early, 45% chance on other questions
+      this.mysteryFish = null;
+      const shouldSpawnMystery = questionIndex === 1 || questionIndex === 4 || Math.random() < 0.45;
+      if (shouldSpawnMystery) {
+        const mLane = Math.floor(Math.random() * 4);
+        const mDir = Math.random() < 0.5 ? 1 : -1;
+        const mW = drawW * 1.15;
+        const mH = drawH * 1.15;
+        this.mysteryFish = {
+          kind: "mysteryFish",
+          fishKey: "fishA",
+          x: mDir > 0 ? margin : this.width - margin,
+          y: lanes.top + lanes.height * (mLane + 0.5),
+          baseY: lanes.top + lanes.height * (mLane + 0.5),
+          vx: (148 + Math.random() * 34) * mDir,
+          dir: mDir,
+          drawW: mW,
+          drawH: mH,
+          radius: Math.min(mW * 0.30, 44),
+          hangOffset: mW * 0.34,
+          waveAmp: 8,
+          waveFreq: 2.8,
+          wavePhase: Math.random() * Math.PI * 2,
+          animTime: 0,
+          alive: true
+        };
+      }
 
       const placed = [];
       const wideExtra = this.width >= 1000 ? 1 : 0;
@@ -2186,10 +2385,11 @@
         if (ft.life <= 0) this.floatingTexts.splice(i, 1);
       }
 
-      // Smooth left/right boat sailing while hook is swinging
+      // Smooth left/right boat sailing while hook is swinging (boosted by equipped boat!)
       const canSail =
         this.state === "PLAYING" && this.hook.state === "SWINGING" && !this.isAnglerBusy();
-      const targetVx = canSail ? this.boatMoveDir * Math.min(380, this.width * 0.36) : 0;
+      const boatSpeedMult = (this.equippedBoat && this.equippedBoat.speedMult) || 1;
+      const targetVx = canSail ? this.boatMoveDir * Math.min(380, this.width * 0.36) * boatSpeedMult : 0;
       this.boatVx += (targetVx - this.boatVx) * Math.min(1, dt * 12);
       if (Math.abs(this.boatVx) > 2) {
         const maxShift = Math.max(40, this.width * 0.35);
@@ -2263,6 +2463,40 @@
           fish.baseY + Math.sin(this.elapsedTime * fish.waveFreq + fish.wavePhase) * fish.waveAmp;
       }
 
+      // Move rare Mystery Golden Fish + emit tiny golden sparkles
+      if (this.mysteryFish && this.mysteryFish.alive && this.hook.caughtItem !== this.mysteryFish) {
+        const mf = this.mysteryFish;
+        mf.animTime += dt * (FISH.fps * 1.25);
+        if (this.freezeTimer <= 0) {
+          const half = mf.drawW / 2;
+          mf.x += mf.vx * dt;
+          if (mf.x <= half) {
+            mf.x = half;
+            mf.vx = Math.abs(mf.vx);
+            mf.dir = 1;
+          } else if (mf.x >= this.width - half) {
+            mf.x = this.width - half;
+            mf.vx = -Math.abs(mf.vx);
+            mf.dir = -1;
+          }
+          mf.y = mf.baseY + Math.sin(this.elapsedTime * mf.waveFreq + mf.wavePhase) * mf.waveAmp;
+        }
+        if (Math.random() < 0.25) {
+          this.particles.push({
+            x: mf.x + (Math.random() - 0.5) * 32,
+            y: mf.y + (Math.random() - 0.5) * 20,
+            vx: (Math.random() - 0.5) * 24,
+            vy: -18 - Math.random() * 18,
+            r: 3 + Math.random() * 2.5,
+            color: Math.random() < 0.5 ? "#FEF08A" : "#FACC15",
+            life: 0.35 + Math.random() * 0.2,
+            maxLife: 0.55,
+            gravity: 10,
+            shape: "star"
+          });
+        }
+      }
+
       if (this.state === "PLAYING") {
         this._updateHook(dt);
       }
@@ -2282,11 +2516,13 @@
           hook.swingDir = 1;
         }
       } else if (hook.state === "EXTENDING") {
-        hook.length += hook.extendSpeed * dt;
+        const extendMult = (this.equippedRod && this.equippedRod.extendMult) || 1;
+        hook.length += hook.extendSpeed * extendMult * dt;
         const tip = this._getHookTip();
 
         let hit = null;
         const pool = [
+          ...(this.mysteryFish && this.mysteryFish.alive ? [this.mysteryFish] : []),
           ...this.fishes.filter((f) => f.alive),
           ...this.powerupItems.filter((p) => p.alive),
           ...this.bonuses.filter((b) => b.alive),
@@ -2316,8 +2552,9 @@
           hook.state = "RETRACTING";
         }
       } else if (hook.state === "RETRACTING") {
-        // Golden Hook boost (Combo x3+): 38% faster retract on fish/misses
-        const goldenBoost = this.comboLevel >= 3 ? 1.38 : 1;
+        // Golden Hook boost (Combo x3+) + equipped rod speed multiplier
+        const rodMult = (this.equippedRod && this.equippedRod.retractMult) || 1;
+        const goldenBoost = (this.comboLevel >= 3 ? 1.38 : 1) * rodMult;
         let speed = hook.retractSpeed * 1.45 * goldenBoost; // fast retract on a miss
         if (hook.caughtItem) {
           const k = hook.caughtItem.kind;
@@ -2369,6 +2606,13 @@
         if (this.callbacks.onBonusCaught) {
           this.callbacks.onBonusCaught(item.subType, { x: pos.x, y: pos.y + 40 });
         }
+      } else if (item.kind === "mysteryFish") {
+        item.alive = false;
+        this.sound && this.sound.playCombo(4);
+        this.spawnSuccessCoins(pos.x, pos.y + 20);
+        if (this.callbacks.onMysteryFishCaught) {
+          this.callbacks.onMysteryFishCaught({ x: pos.x, y: pos.y + 40 });
+        }
       } else if (item.kind === "powerup") {
         item.alive = false;
         this.sound && this.sound.playPowerupCollect();
@@ -2399,6 +2643,7 @@
       this._drawBonuses(ctx);
       this._drawPowerupItems(ctx);
       this._drawFishes(ctx);
+      this._drawMysteryFish(ctx);
       this._drawAnglerGroup(ctx);
       this._drawLineAndHook(ctx);
       this._drawCaughtItem(ctx);
@@ -2579,11 +2824,14 @@
       const boatCy = L.boat.y + bob + boatH * 0.55;
       const boatTilt = this.boatTilt || 0;
 
+      const boatFilter = (this.equippedBoat && this.equippedBoat.filter) || "none";
       // 1) Full boat behind the angler (far gunwale + interior), pitching gently with motion
       ctx.save();
       ctx.translate(boatCx, boatCy);
       ctx.rotate(boatTilt);
+      if (boatFilter !== "none") ctx.filter = boatFilter;
       const hasBoat = this._drawSprite("boat", -boatW * 0.5, -boatH * 0.55, L.boat.scale);
+      ctx.filter = "none";
       if (!hasBoat) {
         ctx.fillStyle = "#92400E";
         ctx.beginPath();
@@ -2606,12 +2854,15 @@
         const rodKey = { straight: "rodStraight", light: "rodLight", strong: "rodStrong" }[
           this._rodState()
         ];
+        const rodFilter = (this.equippedRod && this.equippedRod.filter) || "none";
         ctx.save();
         ctx.translate(pivotX, pivotY);
         ctx.rotate(bodyLean);
         ctx.translate(L.grip.x - L.bodyPivot.x, L.grip.y - L.bodyPivot.y);
         ctx.rotate(this.rodAngle || 0);
+        if (rodFilter !== "none") ctx.filter = rodFilter;
         this._drawSprite(rodKey, -ROD_GRIP.x * L.rodScale, -ROD_GRIP.y * L.rodScale, L.rodScale);
+        ctx.filter = "none";
         ctx.restore();
       }
 
@@ -2670,7 +2921,9 @@
         ctx.save();
         ctx.translate(boatCx, boatCy);
         ctx.rotate(boatTilt);
+        if (boatFilter !== "none") ctx.filter = boatFilter;
         this._drawSprite("boatFront", -boatW * 0.5, -boatH * 0.55, L.boat.scale);
+        ctx.filter = "none";
         ctx.restore();
       }
     }
@@ -2683,16 +2936,18 @@
       const d = this._hookDir();
 
       const isGolden = this.comboLevel >= 3;
+      const rodLineColor = (this.equippedRod && this.equippedRod.lineColor) || "rgba(248, 250, 252, 0.95)";
+      const rodHookColor = (this.equippedRod && this.equippedRod.hookColor) || "#E2E8F0";
       ctx.save();
-      // Fishing line from the rod tip (shimmers golden on Combo x3+!)
+      // Fishing line from the rod tip (shimmers golden on Combo x3+ or uses equipped rod color!)
       if (isGolden) {
         ctx.shadowColor = "rgba(250, 204, 21, 0.85)";
         ctx.shadowBlur = 8;
         ctx.strokeStyle = "#FEF08A";
         ctx.lineWidth = 2.4;
       } else {
-        ctx.strokeStyle = "rgba(248, 250, 252, 0.95)";
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = rodLineColor;
+        ctx.lineWidth = rodLineColor !== "rgba(248, 250, 252, 0.95)" ? 2.0 : 1.6;
       }
       ctx.beginPath();
       ctx.moveTo(o.x, o.y);
@@ -2737,7 +2992,7 @@
       ctx.ellipse(0, -6 * k, 3.2 * k, 4.2 * k, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = isGolden ? "#FDE047" : "#E2E8F0";
+      ctx.strokeStyle = isGolden ? "#FDE047" : rodHookColor;
       ctx.lineWidth = (isGolden ? 3.2 : 2.6) * k;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -2831,10 +3086,64 @@
       }
     }
 
+    /** Renders the radiant golden blind-box Mystery Fish with shimmering aura & ✨? badge. */
+    _drawMysteryFish(ctx) {
+      const mf = this.mysteryFish;
+      if (!mf || !mf.alive || this.hook.caughtItem === mf) return;
+      ctx.save();
+      ctx.translate(mf.x, mf.y);
+
+      // Soft pulsing golden aura
+      const pulse = 0.72 + 0.28 * Math.sin(this.elapsedTime * 6);
+      const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, mf.drawW * 0.58);
+      aura.addColorStop(0, `rgba(254, 240, 138, ${0.58 * pulse})`);
+      aura.addColorStop(0.55, `rgba(250, 204, 21, ${0.26 * pulse})`);
+      aura.addColorStop(1, "rgba(250, 204, 21, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, mf.drawW * 0.58, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Golden fish body
+      ctx.save();
+      if (mf.dir === 1) ctx.scale(-1, 1);
+      ctx.filter = "sepia(1) saturate(4.2) hue-rotate(8deg) brightness(1.18)";
+      this._drawFishBody(ctx, mf);
+      ctx.filter = "none";
+      ctx.restore();
+
+      // Upright ✨? blind-box badge
+      const r = Math.max(13, mf.drawW * 0.13);
+      ctx.fillStyle = "#FEF08A";
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#B45309";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = "#78350F";
+      ctx.font = `900 ${Math.round(r * 1.15)}px 'Segoe UI', system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("✨?", 0, 1);
+      ctx.restore();
+    }
+
     /** Draws whatever is hanging on the hook (fish hangs mouth-up along the line). */
     _drawCaughtItem(ctx) {
       const item = this.hook.caughtItem;
       if (!item) return;
+      if (item.kind === "mysteryFish") {
+        const theta = Math.PI / 2 - this.hook.angle;
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        ctx.rotate(theta);
+        ctx.filter = "sepia(1) saturate(4.2) hue-rotate(8deg) brightness(1.18)";
+        this._drawFishBody(ctx, item);
+        ctx.filter = "none";
+        ctx.restore();
+        return;
+      }
       if (item.kind === "fish") {
         // Fish axis (mouth -> tail = +x) aligned with the line direction
         const theta = Math.PI / 2 - this.hook.angle;
@@ -2855,6 +3164,13 @@
         this._drawObstacle(ctx, item);
       } else if (item.kind === "bonus") {
         this._drawBonus(ctx, item);
+      } else if (item.kind === "mysteryFish") {
+        item.alive = false;
+        this.sound && this.sound.playCombo(4);
+        this.spawnSuccessCoins(pos.x, pos.y + 20);
+        if (this.callbacks.onMysteryFishCaught) {
+          this.callbacks.onMysteryFishCaught({ x: pos.x, y: pos.y + 40 });
+        }
       } else if (item.kind === "powerup") {
         this._drawPowerupItem(ctx, item);
       }
@@ -3516,6 +3832,18 @@
     recordBrokenThisRound: false,
     recordBonusPoints: 0,
 
+    // Permanent meta-progression (Coins, Shop Gear & Fishpedia Collection)
+    coins: 0,
+    roundCoinsEarned: 0,
+    ownedBoats: ["wood"],
+    equippedBoatId: "wood",
+    ownedRods: ["classic"],
+    equippedRodId: "classic",
+    fishpedia: {},
+    _shopTab: "boats",
+    shinyCaughtThisRound: 0,
+    mysteryCaughtThisRound: 0,
+
     powerups: { freezeFish: 0, freezeTime: 0, aim: 0 },
     activeBuffs: { freezeFish: 0, freezeTime: 0, aim: 0 },
     sound: new SoundManager(),
@@ -3550,6 +3878,103 @@
       this.prevBestScore = Math.max(savedBestScore, cfgBestScore);
       this.bestQuestions = this.prevBestQuestions;
       this.bestScore = this.prevBestScore;
+    },
+
+    _profileStorageKey: function () {
+      return `quiz_angler_profile_${this.userId || "guest"}`;
+    },
+
+    _loadProfile: function (merged) {
+      let saved = {};
+      try {
+        const raw = localStorage.getItem(this._profileStorageKey());
+        if (raw) saved = JSON.parse(raw) || {};
+      } catch (_err) {
+        // Ignore storage restrictions
+      }
+      const cfgCoins = Number(merged.coins);
+      this.coins = Number.isFinite(cfgCoins) ? Math.max(0, cfgCoins) : Math.max(0, Number(saved.coins) || 0);
+      this.ownedBoats = Array.isArray(saved.ownedBoats) && saved.ownedBoats.length ? saved.ownedBoats : ["wood"];
+      if (!this.ownedBoats.includes("wood")) this.ownedBoats.unshift("wood");
+      this.equippedBoatId = this.ownedBoats.includes(saved.equippedBoatId) ? saved.equippedBoatId : "wood";
+
+      this.ownedRods = Array.isArray(saved.ownedRods) && saved.ownedRods.length ? saved.ownedRods : ["classic"];
+      if (!this.ownedRods.includes("classic")) this.ownedRods.unshift("classic");
+      this.equippedRodId = this.ownedRods.includes(saved.equippedRodId) ? saved.equippedRodId : "classic";
+
+      this.fishpedia = saved.fishpedia && typeof saved.fishpedia === "object" ? saved.fishpedia : {};
+    },
+
+    _saveProfile: function () {
+      try {
+        localStorage.setItem(
+          this._profileStorageKey(),
+          JSON.stringify({
+            coins: this.coins,
+            ownedBoats: this.ownedBoats,
+            equippedBoatId: this.equippedBoatId,
+            ownedRods: this.ownedRods,
+            equippedRodId: this.equippedRodId,
+            fishpedia: this.fishpedia
+          })
+        );
+      } catch (_err) {
+        // Ignore storage restrictions
+      }
+    },
+
+    _getEquippedBoat: function () {
+      return SHOP_BOATS.find((b) => b.id === this.equippedBoatId) || SHOP_BOATS[0];
+    },
+
+    _getEquippedRod: function () {
+      return SHOP_RODS.find((r) => r.id === this.equippedRodId) || SHOP_RODS[0];
+    },
+
+    _addCoins: function (amount) {
+      const n = Math.max(0, Math.round(amount));
+      if (n <= 0) return 0;
+      this.coins += n;
+      this.roundCoinsEarned += n;
+      this._saveProfile();
+      this._renderCoinsUI(true);
+      return n;
+    },
+
+    _renderCoinsUI: function (pop = false) {
+      if (this.dom.coinText) this.dom.coinText.textContent = String(this.coins);
+      if (this.dom.homeCoinBadge) this.dom.homeCoinBadge.textContent = `🪙 ${this.coins}`;
+      if (this.dom.shopCoinBalance) this.dom.shopCoinBalance.textContent = String(this.coins);
+      if (pop && this.dom.coinPill) {
+        this.dom.coinPill.classList.remove("pop");
+        void this.dom.coinPill.offsetWidth;
+        this.dom.coinPill.classList.add("pop");
+        setTimeout(() => this.dom.coinPill && this.dom.coinPill.classList.remove("pop"), 380);
+      }
+    },
+
+    _recordFishCatch: function (speciesId, forceShiny = false) {
+      const sp = FISHPEDIA_SPECIES.find((s) => s.id === speciesId);
+      if (!sp) return null;
+      const boat = this._getEquippedBoat();
+      const shinyChance = 0.22 + (boat.shinyBonus || 0);
+      const isShiny = forceShiny || Math.random() < shinyChance;
+      const rawWeight = sp.minKg + Math.random() * (sp.maxKg - sp.minKg);
+      const weight = Number((isShiny ? rawWeight * 1.15 : rawWeight).toFixed(1));
+      const ratio = (rawWeight - sp.minKg) / Math.max(0.1, sp.maxKg - sp.minKg);
+      const stars = isShiny ? 3 : ratio > 0.72 ? 3 : ratio > 0.35 ? 2 : 1;
+
+      const prev = this.fishpedia[speciesId] || { caughtCount: 0, maxWeight: 0, bestStars: 0, shinyUnlocked: false };
+      const isNewSpecies = prev.caughtCount === 0;
+      const isNewWeight = weight > prev.maxWeight;
+      this.fishpedia[speciesId] = {
+        caughtCount: prev.caughtCount + 1,
+        maxWeight: Math.max(prev.maxWeight, weight),
+        bestStars: Math.max(prev.bestStars, stars),
+        shinyUnlocked: prev.shinyUnlocked || isShiny
+      };
+      this._saveProfile();
+      return { species: sp, weight, stars, isShiny, isNewSpecies, isNewWeight };
     },
 
     _saveAccountRecord: function () {
@@ -3621,8 +4046,13 @@
       this.requeuedIds = new Set();
       this.recordBrokenThisRound = false;
       this.recordBonusPoints = 0;
+      this.roundCoinsEarned = 0;
+      this.shinyCaughtThisRound = 0;
+      this.mysteryCaughtThisRound = 0;
       this._keys = { left: false, right: false };
       this._loadAccountRecord(merged);
+      this._loadProfile(merged);
+      this._renderCoinsUI(false);
       // Start with 0 power-ups: players must fish them up underwater to collect them
       this.powerups = { freezeFish: 0, freezeTime: 0, aim: 0 };
       this.activeBuffs = { freezeFish: 0, freezeTime: 0, aim: 0 };
@@ -3640,6 +4070,7 @@
               onFishCaught: (fish, pos) => this._onFishCaught(fish, pos),
               onBonusCaught: (subType, pos) => this._onBonusCaught(subType, pos),
               onPowerupCollected: (subType, pos) => this._onPowerupCollected(subType, pos),
+              onMysteryFishCaught: (pos) => this._onMysteryFishCaught(pos),
               onBuffTick: (buffs) => this._updatePowerupBuffUI(buffs)
             },
             this.sound
@@ -3650,6 +4081,7 @@
         this.engine.aimTimer = 0;
         this.engine.resetCombo();
         this.engine.setComboLevel(0);
+        this.engine.setEquipment(this._getEquippedBoat(), this._getEquippedRod());
         this.engine.resetBoatPosition();
         this.engine.setPaused(false);
         this.engine.resize();
@@ -3782,6 +4214,9 @@
         loadingPercent: document.getElementById("loading-percent"),
         homeActions: document.getElementById("home-actions"),
         startGameBtn: document.getElementById("start-game-btn"),
+        homeShopBtn: document.getElementById("home-shop-btn"),
+        homeCoinBadge: document.getElementById("home-coin-badge"),
+        homeFishpediaBtn: document.getElementById("home-fishpedia-btn"),
         homeTutorialBtn: document.getElementById("home-tutorial-btn"),
         subjectBadge: document.getElementById("subject-badge"),
         progressText: document.getElementById("progress-text"),
@@ -3791,6 +4226,8 @@
         bestBadge: document.getElementById("best-badge"),
         bestText: document.getElementById("best-text"),
         frenzyBadge: document.getElementById("frenzy-badge"),
+        coinPill: document.getElementById("coin-pill"),
+        coinText: document.getElementById("coin-text"),
         scorePill: document.getElementById("score-pill"),
         scoreText: document.getElementById("score-text"),
         helpBtn: document.getElementById("help-btn"),
@@ -3819,9 +4256,22 @@
         resultAccuracy: document.getElementById("result-accuracy"),
         resultMaxCombo: document.getElementById("result-max-combo"),
         recordBanner: document.getElementById("record-banner"),
+        coinsEarnedBanner: document.getElementById("coins-earned-banner"),
         achievementBar: document.getElementById("achievement-bar"),
         mistakeList: document.getElementById("mistake-list"),
-        replayBtn: document.getElementById("replay-btn")
+        resultShopBtn: document.getElementById("result-shop-btn"),
+        resultFishpediaBtn: document.getElementById("result-fishpedia-btn"),
+        replayBtn: document.getElementById("replay-btn"),
+        shopModal: document.getElementById("shop-modal"),
+        shopCoinBalance: document.getElementById("shop-coin-balance"),
+        shopTabBoats: document.getElementById("shop-tab-boats"),
+        shopTabRods: document.getElementById("shop-tab-rods"),
+        shopGrid: document.getElementById("shop-grid"),
+        shopCloseBtn: document.getElementById("shop-close-btn"),
+        fishpediaModal: document.getElementById("fishpedia-modal"),
+        fishpediaSummary: document.getElementById("fishpedia-summary"),
+        fishpediaGrid: document.getElementById("fishpedia-grid"),
+        fishpediaCloseBtn: document.getElementById("fishpedia-close-btn")
       };
     },
 
@@ -3850,6 +4300,167 @@
         if (this.engine) this.engine.setPaused(false);
       }
       this._tutorialFromHome = false;
+    },
+
+    openShop: function () {
+      this._renderShop();
+      if (this.dom.shopModal) this.dom.shopModal.classList.remove("hidden");
+    },
+
+    closeShop: function () {
+      if (this.dom.shopModal) this.dom.shopModal.classList.add("hidden");
+    },
+
+    _renderShop: function () {
+      this._renderCoinsUI(false);
+      if (this.dom.shopTabBoats) this.dom.shopTabBoats.classList.toggle("active", this._shopTab === "boats");
+      if (this.dom.shopTabRods) this.dom.shopTabRods.classList.toggle("active", this._shopTab === "rods");
+      const grid = this.dom.shopGrid;
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      const isBoats = this._shopTab === "boats";
+      const list = isBoats ? SHOP_BOATS : SHOP_RODS;
+      const owned = isBoats ? this.ownedBoats : this.ownedRods;
+      const equippedId = isBoats ? this.equippedBoatId : this.equippedRodId;
+
+      list.forEach((item) => {
+        const isOwned = owned.includes(item.id);
+        const isEquipped = equippedId === item.id;
+        const canAfford = this.coins >= item.price;
+
+        const card = document.createElement("div");
+        card.className = `shop-item-card${isEquipped ? " equipped" : ""}`;
+
+        const preview = document.createElement("div");
+        preview.className = "shop-preview";
+        const img = document.createElement("img");
+        img.src = item.imgSrc;
+        img.alt = item.name;
+        if (!isBoats) img.className = "rod-preview-img";
+        if (item.filter && item.filter !== "none") img.style.filter = item.filter;
+        preview.appendChild(img);
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "shop-item-name";
+        nameEl.textContent = item.name;
+
+        const perkEl = document.createElement("div");
+        perkEl.className = "shop-item-perk";
+        perkEl.textContent = item.perkLabel;
+
+        const descEl = document.createElement("div");
+        descEl.className = "shop-item-desc";
+        descEl.textContent = item.desc;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        if (isEquipped) {
+          btn.className = "shop-action-btn equipped-btn";
+          btn.textContent = "✓ Equipped";
+          btn.disabled = true;
+        } else if (isOwned) {
+          btn.className = "shop-action-btn equip-btn";
+          btn.textContent = "Equip";
+          btn.onclick = () => {
+            this.sound.unlock();
+            this.sound.playCorrect();
+            if (isBoats) this.equippedBoatId = item.id;
+            else this.equippedRodId = item.id;
+            this._saveProfile();
+            if (this.engine) this.engine.setEquipment(this._getEquippedBoat(), this._getEquippedRod());
+            this._renderShop();
+          };
+        } else {
+          btn.className = "shop-action-btn";
+          btn.textContent = `🪙 ${item.price}`;
+          btn.disabled = !canAfford;
+          btn.onclick = () => {
+            if (this.coins < item.price) return;
+            this.sound.unlock();
+            this.sound.playChest();
+            this.coins -= item.price;
+            if (isBoats) {
+              this.ownedBoats.push(item.id);
+              this.equippedBoatId = item.id;
+            } else {
+              this.ownedRods.push(item.id);
+              this.equippedRodId = item.id;
+            }
+            this._saveProfile();
+            if (this.engine) this.engine.setEquipment(this._getEquippedBoat(), this._getEquippedRod());
+            this._renderShop();
+          };
+        }
+
+        card.appendChild(preview);
+        card.appendChild(nameEl);
+        card.appendChild(perkEl);
+        card.appendChild(descEl);
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+    },
+
+    openFishpedia: function () {
+      this._renderFishpedia();
+      if (this.dom.fishpediaModal) this.dom.fishpediaModal.classList.remove("hidden");
+    },
+
+    closeFishpedia: function () {
+      if (this.dom.fishpediaModal) this.dom.fishpediaModal.classList.add("hidden");
+    },
+
+    _renderFishpedia: function () {
+      const grid = this.dom.fishpediaGrid;
+      if (!grid) return;
+      grid.innerHTML = "";
+      let discovered = 0;
+      let shinyCount = 0;
+
+      FISHPEDIA_SPECIES.forEach((sp) => {
+        const rec = this.fishpedia[sp.id];
+        const unlocked = Boolean(rec && rec.caughtCount > 0);
+        const isShiny = Boolean(rec && rec.shinyUnlocked);
+        if (unlocked) discovered += 1;
+        if (isShiny) shinyCount += 1;
+
+        const card = document.createElement("div");
+        card.className = `fish-card${unlocked ? "" : " locked"}${isShiny ? " shiny" : ""}`;
+
+        if (isShiny) {
+          const tag = document.createElement("span");
+          tag.className = "fish-card-shiny-tag";
+          tag.textContent = "✨ SHINY";
+          card.appendChild(tag);
+        }
+
+        const sprite = document.createElement("div");
+        sprite.className = "fish-card-sprite";
+        sprite.style.backgroundImage = `url("${sp.sheet}")`;
+        card.appendChild(sprite);
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "fish-card-name";
+        nameEl.textContent = unlocked ? sp.name : "???";
+        card.appendChild(nameEl);
+
+        const starsEl = document.createElement("div");
+        starsEl.className = "fish-card-stars";
+        starsEl.textContent = unlocked ? "★".repeat(rec.bestStars) + "☆".repeat(3 - rec.bestStars) : "☆☆☆";
+        card.appendChild(starsEl);
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "fish-card-meta";
+        metaEl.textContent = unlocked ? `Best: ${rec.maxWeight} kg · x${rec.caughtCount}` : sp.source;
+        card.appendChild(metaEl);
+
+        grid.appendChild(card);
+      });
+
+      if (this.dom.fishpediaSummary) {
+        this.dom.fishpediaSummary.textContent = `Discovered: ${discovered} / ${FISHPEDIA_SPECIES.length} · ✨ Shiny: ${shinyCount} / ${FISHPEDIA_SPECIES.length}`;
+      }
     },
 
     _syncBoatDirection: function () {
@@ -3899,6 +4510,30 @@
           this.sound.unlock();
           this.openTutorial(true);
         };
+      }
+      if (this.dom.homeShopBtn) {
+        this.dom.homeShopBtn.onclick = () => { this.sound.unlock(); this.openShop(); };
+      }
+      if (this.dom.homeFishpediaBtn) {
+        this.dom.homeFishpediaBtn.onclick = () => { this.sound.unlock(); this.openFishpedia(); };
+      }
+      if (this.dom.resultShopBtn) {
+        this.dom.resultShopBtn.onclick = () => { this.sound.unlock(); this.openShop(); };
+      }
+      if (this.dom.resultFishpediaBtn) {
+        this.dom.resultFishpediaBtn.onclick = () => { this.sound.unlock(); this.openFishpedia(); };
+      }
+      if (this.dom.shopTabBoats) {
+        this.dom.shopTabBoats.onclick = () => { this._shopTab = "boats"; this._renderShop(); };
+      }
+      if (this.dom.shopTabRods) {
+        this.dom.shopTabRods.onclick = () => { this._shopTab = "rods"; this._renderShop(); };
+      }
+      if (this.dom.shopCloseBtn) {
+        this.dom.shopCloseBtn.onclick = () => this.closeShop();
+      }
+      if (this.dom.fishpediaCloseBtn) {
+        this.dom.fishpediaCloseBtn.onclick = () => this.closeFishpedia();
       }
       if (this.dom.tutorialCloseBtn) {
         this.dom.tutorialCloseBtn.onclick = () => {
@@ -4216,29 +4851,76 @@
     },
 
     _onBonusCaught: function (subType, pos) {
+      const boat = this._getEquippedBoat();
       if (subType === "chest") {
         this.chestsCaught += 1;
+        const coinsGain = this._addCoins(25 * boat.coinMult);
         // Chest restores +20s countdown, capped at timeLimitSeconds (02:00)
         const before = this.remainingSeconds;
         this.remainingSeconds = Math.min(this.timeLimitSeconds, this.remainingSeconds + 20);
         const added = this.remainingSeconds - before;
         this._renderStatus();
         if (added > 0) {
-          this.engine.addFloatingText(pos.x, pos.y, `+${added}s Time!`, "#38BDF8");
-          this._showToast(`🎁 Treasure Chest! +${added}s Time Recovered`, "bonus");
+          this.engine.addFloatingText(pos.x, pos.y, `+${added}s & +${coinsGain} 🪙!`, "#38BDF8");
+          this._showToast(`🎁 Treasure Chest! +${added}s Time & +${coinsGain} Coins`, "bonus");
         } else {
           this.score += 30;
           this._renderStatus();
-          this.engine.addFloatingText(pos.x, pos.y, `Time Full! +30 pts`, "#38BDF8");
-          this._showToast(`🎁 Time already full (${formatTime(this.timeLimitSeconds)})! +30 pts`, "bonus");
+          this.engine.addFloatingText(pos.x, pos.y, `+30 pts & +${coinsGain} 🪙!`, "#38BDF8");
+          this._showToast(`🎁 Time Full! +30 pts & +${coinsGain} Coins`, "bonus");
         }
       } else {
-        // Starfish awards high bonus score
+        // Starfish awards high bonus score + coins
         const bonusPoints = 150;
+        const coinsGain = this._addCoins(35 * boat.coinMult);
         this.score += bonusPoints;
         this._renderStatus();
-        this.engine.addFloatingText(pos.x, pos.y, `⭐ +${bonusPoints} pts!`, "#FACC15");
-        this._showToast(`⭐ Starfish Bonus! +${bonusPoints} pts`, "bonus");
+        this.engine.addFloatingText(pos.x, pos.y, `⭐ +${bonusPoints} · +${coinsGain} 🪙`, "#FACC15");
+        this._showToast(`⭐ Starfish Bonus! +${bonusPoints} pts & +${coinsGain} Coins`, "bonus");
+      }
+    },
+
+    /** Blind-box reward when catching the rare fast-swimming ✨ Mystery Golden Fish! */
+    _onMysteryFishCaught: function (pos) {
+      this.mysteryCaughtThisRound += 1;
+      const boat = this._getEquippedBoat();
+      const q = this.questions[this.currentIndex];
+      const roll = Math.random();
+
+      if (roll < 0.45) {
+        // Outcome 1: Unlock / upgrade one of the 4 Ocean Giants in Fishpedia + 40 Coins!
+        const giants = ["toman", "catfish", "shark", "manta"];
+        const pickId = giants[Math.floor(Math.random() * giants.length)];
+        const catchInfo = this._recordFishCatch(pickId, Math.random() < 0.35);
+        const coinsGain = this._addCoins(40 * boat.coinMult);
+        if (catchInfo) {
+          const shinyTag = catchInfo.isShiny ? "✨ SHINY " : "";
+          this.engine.triggerMysteryCelebration(
+            "🎁 MYSTERY CATCH!",
+            `${shinyTag}${catchInfo.species.name} (${catchInfo.weight} kg) · +${coinsGain} 🪙`
+          );
+          this._showToast(
+            `🎁 Fishpedia: ${shinyTag}${catchInfo.species.name} (${catchInfo.weight} kg) & +${coinsGain} Coins!`,
+            "bonus"
+          );
+        }
+      } else if (roll < 0.75 && q) {
+        // Outcome 2: 50/50 Magic (remove 2 wrong A/B/C/D fishes) + 30 Coins!
+        const removed = this.engine.eliminateWrongFishes(q.answer, 2);
+        removed.forEach((l) => this._markOptionEliminated(l));
+        const coinsGain = this._addCoins(30 * boat.coinMult);
+        this.engine.triggerMysteryCelebration(
+          "✨ 50/50 MAGIC!",
+          removed.length > 0 ? `Removed ${removed.join(" & ")}! · +${coinsGain} 🪙` : `Gold Bonus! +${coinsGain} 🪙`
+        );
+        this._showToast(`✨ Mystery Golden Fish: 50/50 Hint & +${coinsGain} Coins!`, "bonus");
+      } else {
+        // Outcome 3: Gold Coin Jackpot (+80 Coins!)
+        const coinsGain = this._addCoins(80 * boat.coinMult);
+        this.score += 100;
+        this._renderStatus();
+        this.engine.triggerMysteryCelebration("💰 GOLD JACKPOT!", `+${coinsGain} COINS & +100 PTS!`);
+        this._showToast(`💰 Mystery Golden Fish Jackpot! +${coinsGain} Coins!`, "bonus");
       }
     },
 
@@ -4315,8 +4997,20 @@
           this._saveAccountRecord();
         }
 
+        // Record caught fish into Fishpedia + roll for ✨ Shiny Catch (2x Coins!)
+        const boat = this._getEquippedBoat();
+        const rod = this._getEquippedRod();
+        const speciesId = (OPTION_META[letter] && OPTION_META[letter].speciesId) || "sebarau";
+        const catchInfo = this._recordFishCatch(speciesId, false);
+        const isShinyCatch = Boolean(catchInfo && catchInfo.isShiny);
+        if (isShinyCatch) this.shinyCaughtThisRound += 1;
+        const baseCoins = (20 + (this.combo - 1) * 5 + (rod.coinBonus || 0)) * (boat.coinMult || 1);
+        const coinsEarned = this._addCoins(isShinyCatch ? baseCoins * 2 : baseCoins);
+
         if (brokeRecordNow) {
           this.sound.playCombo(5);
+        } else if (isShinyCatch) {
+          this.sound.playCombo(4);
         } else if (this.combo >= 2) {
           this.sound.playCombo(this.combo);
         } else {
@@ -4325,6 +5019,13 @@
         this.engine.removeFish(fish);
         this.engine.spawnSuccessCoins(pos.x, pos.y + 18);
         this.engine.triggerCorrectCelebration(gained, this.combo, brokeRecordNow);
+
+        if (catchInfo) {
+          const badgeTxt = isShinyCatch
+            ? `✨ SHINY ${catchInfo.species.name} (${catchInfo.weight}kg)! +${coinsEarned} 🪙`
+            : `+${coinsEarned} 🪙 · ${catchInfo.species.name} (${catchInfo.weight}kg)`;
+          this.engine.addFloatingText(pos.x, pos.y + 42, badgeTxt, isShinyCatch ? "#FEF08A" : "#86EFAC");
+        }
 
         this._markOptionCorrect(letter);
         this._renderStatus();
@@ -4336,13 +5037,15 @@
         }
 
         if (brokeRecordNow) {
-          this._showToast(`🏆 NEW RECORD (${this.completedCount} Qs)! 2× Bonus +${gained} pts!`, "bonus");
+          this._showToast(`🏆 NEW RECORD (${this.completedCount} Qs)! 2× Bonus +${gained} pts & +${coinsEarned} 🪙!`, "bonus");
+        } else if (isShinyCatch && catchInfo) {
+          this._showToast(`✨ SHINY ${catchInfo.species.name} (${catchInfo.weight}kg)! 2× Coins (+${coinsEarned} 🪙)!`, "bonus");
         } else if (appendedReview) {
-          this._showToast(`Correct! +${gained} pts · Added to Q${this.questions.length} for review`, "success");
+          this._showToast(`Correct! +${gained} pts (+${coinsEarned} 🪙) · Added to Q${this.questions.length} for review`, "success");
         } else if (this.combo === 3) {
-          this._showToast(`⚡ GOLDEN HOOK UNLOCKED! Faster reeling +${gained} pts!`, "bonus");
+          this._showToast(`⚡ GOLDEN HOOK UNLOCKED! +${gained} pts & +${coinsEarned} 🪙!`, "bonus");
         } else {
-          this._showToast(`Correct! +${gained} pts`, "success");
+          this._showToast(`Correct! +${gained} pts · +${coinsEarned} 🪙`, "success");
         }
 
         setTimeout(() => {
@@ -4463,13 +5166,20 @@
         }
       }
 
+      if (this.dom.coinsEarnedBanner) {
+        this.dom.coinsEarnedBanner.textContent = `🪙 Coins Earned This Round: +${this.roundCoinsEarned}  ·  Wallet Total: ${this.coins} Coins`;
+        this.dom.coinsEarnedBanner.classList.remove("hidden");
+      }
+
       // Compute & render light achievement badges
       const achievements = [];
       if (this.recordBrokenThisRound) achievements.push("🏆 Record Breaker");
       if (completed > 0 && mistakes.length === 0 && completed >= total) achievements.push("🎯 Flawless Master");
+      if (this.shinyCaughtThisRound >= 1) achievements.push(`✨ Shiny Hunter (x${this.shinyCaughtThisRound})`);
+      if (this.mysteryCaughtThisRound >= 1) achievements.push("🎁 Mystery Catcher");
       if (this.maxCombo >= 5) achievements.push("👑 Unstoppable x5");
       else if (this.maxCombo >= 3) achievements.push("⚡ Golden Hook (x3+)");
-      if (this.chestsCaught >= 2) achievements.push("🎁 Treasure Hunter");
+      if (this.chestsCaught >= 2) achievements.push("💰 Treasure Hunter");
       if (this.mistakesClearedCount >= 1) achievements.push("🔁 Mistake Master");
       if (this.score >= 1000) achievements.push("⭐ 1,000+ Club");
 
@@ -4514,6 +5224,10 @@
         brokeQuestionRecord: this.recordBrokenThisRound,
         brokeScoreRecord,
         recordBonusPoints: this.recordBonusPoints,
+        coinsEarned: this.roundCoinsEarned,
+        totalCoins: this.coins,
+        equippedBoat: this.equippedBoatId,
+        equippedRod: this.equippedRodId,
         achievements,
         mistakeQuestionIds: mistakes.map((m) => m.id),
         mistakes

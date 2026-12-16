@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiz Angler</title>
-  <link rel="stylesheet" href="style.css?v=29" />
+  <link rel="stylesheet" href="style.css?v=30" />
 </head>
 <body>
   <!-- Startup Home & Loading Overlay: Quiz Angler -->
@@ -49,7 +49,11 @@
       <div id="loading-percent" class="loading-percent">Loading... 0%</div>
       <div id="home-actions" class="home-actions hidden">
         <button id="start-game-btn" class="primary-btn start-game-btn">▶ Start Fishing!</button>
-        <button id="home-tutorial-btn" class="secondary-btn home-tutorial-btn">❓ How to Play</button>
+        <div class="home-sub-actions">
+          <button id="home-shop-btn" class="secondary-btn home-sub-btn">🛒 Shop <span id="home-coin-badge" class="inline-coin">🪙 0</span></button>
+          <button id="home-fishpedia-btn" class="secondary-btn home-sub-btn">📖 Fishpedia</button>
+          <button id="home-tutorial-btn" class="secondary-btn home-sub-btn">❓ How to Play</button>
+        </div>
       </div>
     </div>
   </div>
@@ -67,6 +71,7 @@
           <span id="frenzy-badge" class="pill frenzy hidden">🔥 FRENZY</span>
         </div>
         <div class="status-right">
+          <span id="coin-pill" class="pill coins" title="Total Coins (Spend in Shop)">🪙 <span id="coin-text">0</span></span>
           <span id="score-pill" class="pill score">Score: <span id="score-text">0</span></span>
           <button id="help-btn" class="icon-btn" title="How to Play" aria-label="How to Play">❓</button>
           <button id="mute-btn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
@@ -229,17 +234,63 @@
       </div>
 
       <div id="record-banner" class="record-banner hidden"></div>
+      <div id="coins-earned-banner" class="coins-earned-banner hidden"></div>
       <div id="achievement-bar" class="achievement-bar hidden"></div>
 
       <div class="mistake-section-title">Mistake Review</div>
       <div id="mistake-list" class="mistake-list"></div>
 
       <div class="modal-actions">
+        <button id="result-shop-btn" class="secondary-btn">🛒 Shop</button>
+        <button id="result-fishpedia-btn" class="secondary-btn">📖 Fishpedia</button>
         <button id="replay-btn" class="primary-btn">Play Again</button>
       </div>
     </div>
   </div>
 
-  <script src="game.js?v=29"></script>
+  <!-- 🛒 Boat & Rod Upgrade Shop Modal -->
+  <div id="shop-modal" class="modal-backdrop meta-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+    <div class="modal-card meta-card">
+      <div class="modal-header meta-header-row">
+        <div>
+          <h2 id="shop-title">🛒 Angler's Shop</h2>
+          <div class="result-subtitle">Earn coins by answering right &amp; unlock cool gear!</div>
+        </div>
+        <div class="shop-balance-pill">🪙 <strong id="shop-coin-balance">0</strong></div>
+      </div>
+
+      <div class="shop-tabs">
+        <button id="shop-tab-boats" class="shop-tab active" type="button">🚤 Boats</button>
+        <button id="shop-tab-rods" class="shop-tab" type="button">🎣 Fishing Rods</button>
+      </div>
+
+      <div id="shop-grid" class="shop-grid"></div>
+
+      <div class="modal-actions">
+        <button id="shop-close-btn" class="primary-btn">Close Shop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📖 Fishpedia Collection Modal -->
+  <div id="fishpedia-modal" class="modal-backdrop meta-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fishpedia-title">
+    <div class="modal-card meta-card">
+      <div class="modal-header meta-header-row">
+        <div>
+          <h2 id="fishpedia-title">📖 Fishpedia</h2>
+          <div id="fishpedia-summary" class="result-subtitle">Discovered: 0 / 8 · ✨ Shiny: 0 / 8</div>
+        </div>
+        <div class="fishpedia-tip-pill">✨ Catch Mystery Golden Fish for Ocean Giants!</div>
+      </div>
+
+      <div id="fishpedia-grid" class="fishpedia-grid"></div>
+
+      <div class="modal-actions">
+        <button id="fishpedia-close-btn" class="primary-btn">Close Fishpedia</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js?v=30"></script>
 </body>
 </html>

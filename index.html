@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiz Angler</title>
-  <link rel="stylesheet" href="style.css?v=32" />
+  <link rel="stylesheet" href="style.css?v=33" />
 </head>
 <body>
   <!-- Startup Home & Loading Overlay: Quiz Angler -->
@@ -51,6 +51,7 @@
         <button id="start-game-btn" class="primary-btn start-game-btn">▶ Start Fishing!</button>
         <div class="home-sub-actions">
           <button id="home-shop-btn" class="secondary-btn home-sub-btn">🛒 Shop <span id="home-coin-badge" class="inline-coin">🪙 0</span></button>
+          <button id="home-tickets-btn" class="secondary-btn home-sub-btn">🚨 Tickets <span id="home-ticket-badge" class="ticket-badge hidden">0</span></button>
           <button id="home-fishpedia-btn" class="secondary-btn home-sub-btn">📖 Fishpedia</button>
           <button id="home-tutorial-btn" class="secondary-btn home-sub-btn">❓ How to Play</button>
         </div>
@@ -235,15 +236,44 @@
 
       <div id="record-banner" class="record-banner hidden"></div>
       <div id="coins-earned-banner" class="coins-earned-banner hidden"></div>
+      <div id="result-tickets-banner" class="result-tickets-banner hidden"></div>
+      <div id="next-boat-goal" class="next-boat-goal hidden"></div>
       <div id="achievement-bar" class="achievement-bar hidden"></div>
-
-      <div class="mistake-section-title">Mistake Review</div>
-      <div id="mistake-list" class="mistake-list"></div>
 
       <div class="modal-actions">
         <button id="result-shop-btn" class="secondary-btn">🛒 Shop</button>
+        <button id="result-tickets-btn" class="secondary-btn">🚨 Tickets <span id="result-ticket-badge" class="ticket-badge hidden">0</span></button>
         <button id="result-fishpedia-btn" class="secondary-btn">📖 Fishpedia</button>
         <button id="replay-btn" class="primary-btn">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🚨 Fishing Tickets Center Modal (Clear Wrong Questions to Reclaim Coins + 50% Bonus!) -->
+  <div id="tickets-modal" class="modal-backdrop meta-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tickets-title">
+    <div class="modal-card meta-card">
+      <div class="modal-header meta-header-row">
+        <div>
+          <h2 id="tickets-title">🚨 Fishing Tickets</h2>
+          <div class="result-subtitle">Answer right to clear a ticket &amp; reclaim <strong>50 🪙 + 50% Bonus (75 🪙)</strong>!</div>
+        </div>
+        <div class="shop-balance-pill">🪙 <strong id="tickets-coin-balance">0</strong></div>
+      </div>
+
+      <div id="tickets-list" class="tickets-list"></div>
+
+      <div id="ticket-quiz-view" class="ticket-quiz-view hidden">
+        <div class="ticket-quiz-header">
+          <span class="ticket-quiz-tag">🚨 CLEAR TICKET · REWARD +75 🪙</span>
+          <button id="ticket-quiz-back-btn" class="ticket-back-btn" type="button">← Back</button>
+        </div>
+        <div id="ticket-quiz-question" class="ticket-quiz-question"></div>
+        <div id="ticket-quiz-options" class="ticket-quiz-options"></div>
+        <div id="ticket-quiz-feedback" class="ticket-quiz-feedback hidden"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="tickets-close-btn" class="primary-btn">Close Tickets</button>
       </div>
     </div>
   </div>
@@ -291,6 +321,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=32"></script>
+  <script src="game.js?v=33"></script>
 </body>
 </html>

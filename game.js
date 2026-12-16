@@ -4023,6 +4023,8 @@
     ownedRods: ["classic"],
     equippedRodId: "classic",
     fishpedia: {},
+    tickets: [],
+    _activeTicketId: null,
     _shopTab: "boats",
     shinyCaughtThisRound: 0,
     mysteryCaughtThisRound: 0,
@@ -4086,6 +4088,7 @@
       this.equippedRodId = this.ownedRods.includes(saved.equippedRodId) ? saved.equippedRodId : "classic";
 
       this.fishpedia = saved.fishpedia && typeof saved.fishpedia === "object" ? saved.fishpedia : {};
+      this.tickets = Array.isArray(saved.tickets) ? saved.tickets : [];
     },
 
     _saveProfile: function () {
@@ -4098,7 +4101,8 @@
             equippedBoatId: this.equippedBoatId,
             ownedRods: this.ownedRods,
             equippedRodId: this.equippedRodId,
-            fishpedia: this.fishpedia
+            fishpedia: this.fishpedia,
+            tickets: this.tickets
           })
         );
       } catch (_err) {
@@ -4128,12 +4132,40 @@
       if (this.dom.coinText) this.dom.coinText.textContent = String(this.coins);
       if (this.dom.homeCoinBadge) this.dom.homeCoinBadge.textContent = `🪙 ${this.coins}`;
       if (this.dom.shopCoinBalance) this.dom.shopCoinBalance.textContent = String(this.coins);
+      if (this.dom.ticketsCoinBalance) this.dom.ticketsCoinBalance.textContent = String(this.coins);
       if (pop && this.dom.coinPill) {
         this.dom.coinPill.classList.remove("pop");
         void this.dom.coinPill.offsetWidth;
         this.dom.coinPill.classList.add("pop");
         setTimeout(() => this.dom.coinPill && this.dom.coinPill.classList.remove("pop"), 380);
       }
+    },
+
+    _renderTicketsBadge: function () {
+      const count = Array.isArray(this.tickets) ? this.tickets.length : 0;
+      [this.dom.homeTicketBadge, this.dom.resultTicketBadge].forEach((badge) => {
+        if (!badge) return;
+        badge.textContent = String(count);
+        badge.classList.toggle("hidden", count <= 0);
+      });
+    },
+
+    _issueTicketForQuestion: function (q) {
+      if (!q || !q.id) return false;
+      const already = this.tickets.some((t) => t.id === q.id);
+      if (!already) {
+        this.tickets.push({
+          id: q.id,
+          question: q.question,
+          options: Object.assign({}, q.options),
+          answer: q.answer,
+          explanation: q.explanation || "",
+          fine: 50
+        });
+        this._saveProfile();
+        this._renderTicketsBadge();
+      }
+      return !already;
     },
 
     _recordFishCatch: function (speciesId, forceShiny = false) {
@@ -4237,6 +4269,7 @@
       this._loadProfile(merged);
       this.assets.ensureBoatImage(this._getEquippedBoat());
       this._renderCoinsUI(false);
+      this._renderTicketsBadge();
       // Start with 0 power-ups: players must fish them up underwater to collect them
       this.powerups = { freezeFish: 0, freezeTime: 0, aim: 0 };
       this.activeBuffs = { freezeFish: 0, freezeTime: 0, aim: 0 };
@@ -4400,6 +4433,8 @@
         startGameBtn: document.getElementById("start-game-btn"),
         homeShopBtn: document.getElementById("home-shop-btn"),
         homeCoinBadge: document.getElementById("home-coin-badge"),
+        homeTicketsBtn: document.getElementById("home-tickets-btn"),
+        homeTicketBadge: document.getElementById("home-ticket-badge"),
         homeFishpediaBtn: document.getElementById("home-fishpedia-btn"),
         homeTutorialBtn: document.getElementById("home-tutorial-btn"),
         subjectBadge: document.getElementById("subject-badge"),
@@ -4441,11 +4476,23 @@
         resultMaxCombo: document.getElementById("result-max-combo"),
         recordBanner: document.getElementById("record-banner"),
         coinsEarnedBanner: document.getElementById("coins-earned-banner"),
+        resultTicketsBanner: document.getElementById("result-tickets-banner"),
+        nextBoatGoal: document.getElementById("next-boat-goal"),
         achievementBar: document.getElementById("achievement-bar"),
-        mistakeList: document.getElementById("mistake-list"),
         resultShopBtn: document.getElementById("result-shop-btn"),
+        resultTicketsBtn: document.getElementById("result-tickets-btn"),
+        resultTicketBadge: document.getElementById("result-ticket-badge"),
         resultFishpediaBtn: document.getElementById("result-fishpedia-btn"),
         replayBtn: document.getElementById("replay-btn"),
+        ticketsModal: document.getElementById("tickets-modal"),
+        ticketsCoinBalance: document.getElementById("tickets-coin-balance"),
+        ticketsList: document.getElementById("tickets-list"),
+        ticketQuizView: document.getElementById("ticket-quiz-view"),
+        ticketQuizBackBtn: document.getElementById("ticket-quiz-back-btn"),
+        ticketQuizQuestion: document.getElementById("ticket-quiz-question"),
+        ticketQuizOptions: document.getElementById("ticket-quiz-options"),
+        ticketQuizFeedback: document.getElementById("ticket-quiz-feedback"),
+        ticketsCloseBtn: document.getElementById("tickets-close-btn"),
         shopModal: document.getElementById("shop-modal"),
         shopCoinBalance: document.getElementById("shop-coin-balance"),
         shopTabBoats: document.getElementById("shop-tab-boats"),
@@ -4493,6 +4540,7 @@
 
     closeShop: function () {
       if (this.dom.shopModal) this.dom.shopModal.classList.add("hidden");
+      this._renderNextBoatGoal();
     },
 
     _renderShop: function () {
@@ -4647,6 +4695,187 @@
       }
     },
 
+    openTickets: function () {
+      this._activeTicketId = null;
+      this._renderTickets();
+      if (this.dom.ticketsModal) this.dom.ticketsModal.classList.remove("hidden");
+    },
+
+    closeTickets: function () {
+      this._activeTicketId = null;
+      if (this.dom.ticketsModal) this.dom.ticketsModal.classList.add("hidden");
+      this._renderTicketsBadge();
+      this._renderNextBoatGoal();
+    },
+
+    _renderTickets: function () {
+      this._renderCoinsUI(false);
+      this._renderTicketsBadge();
+      const listEl = this.dom.ticketsList;
+      const quizEl = this.dom.ticketQuizView;
+      if (!listEl || !quizEl) return;
+
+      if (this._activeTicketId) {
+        listEl.classList.add("hidden");
+        quizEl.classList.remove("hidden");
+        return;
+      }
+
+      quizEl.classList.add("hidden");
+      listEl.classList.remove("hidden");
+      listEl.innerHTML = "";
+
+      if (!this.tickets || this.tickets.length === 0) {
+        listEl.innerHTML = `
+          <div class="perfect-badge">
+            <div class="perfect-icon">✅</div>
+            <div class="perfect-title">Clean Record! No Unpaid Tickets!</div>
+            <div class="perfect-sub">You've cleared all your fishing tickets. Keep sailing and earning coins!</div>
+          </div>
+        `;
+        return;
+      }
+
+      this.tickets.forEach((ticket, idx) => {
+        const fine = ticket.fine || 50;
+        const reward = Math.round(fine * 1.5); // Refund + 50% active study bonus = 75 Coins!
+        const card = document.createElement("div");
+        card.className = "ticket-card";
+
+        const body = document.createElement("div");
+        body.className = "ticket-card-body";
+        body.innerHTML = `
+          <div class="ticket-card-meta">
+            <span class="ticket-id-tag">🚨 TICKET #${idx + 1}</span>
+            <span class="ticket-fine-tag">Locked Fine: ${fine} 🪙 · Clear Reward: +${reward} 🪙 (+50%)</span>
+          </div>
+          <div class="ticket-card-q">${this._escapeHtml(ticket.question).replace(/\n/g, " ")}</div>
+        `;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ticket-clear-btn";
+        btn.textContent = `📝 Clear (+${reward} 🪙)`;
+        btn.onclick = () => {
+          this.sound.unlock();
+          this._startTicketQuiz(ticket.id);
+        };
+
+        card.appendChild(body);
+        card.appendChild(btn);
+        listEl.appendChild(card);
+      });
+    },
+
+    _startTicketQuiz: function (ticketId) {
+      const ticket = this.tickets.find((t) => t.id === ticketId);
+      if (!ticket) return;
+      this._activeTicketId = ticketId;
+      const shuffledQ = this._shuffleQuestionOptions(ticket);
+      this._activeTicketShuffled = shuffledQ;
+
+      if (this.dom.ticketQuizQuestion) {
+        this.dom.ticketQuizQuestion.textContent = shuffledQ.question;
+      }
+      if (this.dom.ticketQuizFeedback) {
+        this.dom.ticketQuizFeedback.className = "ticket-quiz-feedback hidden";
+        this.dom.ticketQuizFeedback.textContent = "";
+      }
+
+      const optWrap = this.dom.ticketQuizOptions;
+      if (optWrap) {
+        optWrap.innerHTML = "";
+        ["A", "B", "C", "D"].forEach((letter) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ticket-opt-btn";
+          btn.dataset.letter = letter;
+          btn.innerHTML = `<span class="mini-badge opt-${letter.toLowerCase()}">${letter}</span><span>${this._escapeHtml(shuffledQ.options[letter] || "")}</span>`;
+          btn.onclick = () => {
+            this.sound.unlock();
+            this._answerTicketQuiz(letter, btn);
+          };
+          optWrap.appendChild(btn);
+        });
+      }
+      this._renderTickets();
+    },
+
+    _answerTicketQuiz: function (letter, btnEl) {
+      const q = this._activeTicketShuffled;
+      if (!q) return;
+      const fb = this.dom.ticketQuizFeedback;
+
+      if (letter === q.answer) {
+        const idx = this.tickets.findIndex((t) => t.id === q.id);
+        const fine = (idx >= 0 && this.tickets[idx].fine) || 50;
+        const reward = Math.round(fine * 1.5); // 50 refund + 25 (+50% bonus) = 75 Coins!
+        if (idx >= 0) this.tickets.splice(idx, 1);
+
+        this.coins += reward;
+        this._saveProfile();
+        this._renderCoinsUI(true);
+        this._renderTicketsBadge();
+        this.sound.playCombo(4);
+
+        if (btnEl) btnEl.classList.add("opt-right");
+        if (this.dom.ticketQuizOptions) {
+          this.dom.ticketQuizOptions.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+        }
+        if (fb) {
+          fb.className = "ticket-quiz-feedback ok";
+          fb.textContent = `✅ TICKET CLEARED! Refunded ${fine} 🪙 + ${reward - fine} 🪙 (+50% Study Bonus) = +${reward} 🪙!`;
+        }
+        setTimeout(() => {
+          this._activeTicketId = null;
+          this._activeTicketShuffled = null;
+          this._renderTickets();
+          this._renderNextBoatGoal();
+        }, 1200);
+      } else {
+        this.sound.playWrong();
+        if (btnEl) {
+          btnEl.classList.add("opt-wrong");
+          btnEl.disabled = true;
+        }
+        if (fb) {
+          fb.className = "ticket-quiz-feedback hint";
+          fb.textContent = q.explanation
+            ? `💡 Hint: ${q.explanation} — Try picking the right answer!`
+            : `Not quite! Try another option to clear this ticket.`;
+        }
+      }
+    },
+
+    _renderNextBoatGoal: function () {
+      const el = this.dom.nextBoatGoal;
+      if (!el) return;
+      const nextBoat = SHOP_BOATS.find((b) => !this.ownedBoats.includes(b.id));
+      if (!nextBoat) {
+        el.classList.add("hidden");
+        return;
+      }
+      const pct = Math.min(100, Math.round((this.coins / Math.max(1, nextBoat.price)) * 100));
+      const remaining = Math.max(0, nextBoat.price - this.coins);
+      const statusText =
+        remaining === 0
+          ? "🎉 Ready to buy in Shop!"
+          : `Only ${remaining} 🪙 away!`;
+      el.innerHTML = `
+        <img src="${nextBoat.imgSrc}" alt="${this._escapeHtml(nextBoat.name)}" class="next-boat-thumb" />
+        <div class="next-boat-info">
+          <div class="next-boat-top">
+            <span>🚤 Next Boat: ${this._escapeHtml(nextBoat.name)}</span>
+            <span class="next-boat-need">${this.coins} / ${nextBoat.price} 🪙 · ${statusText}</span>
+          </div>
+          <div class="next-boat-bar-bg">
+            <div class="next-boat-bar-fill" style="width: ${pct}%;"></div>
+          </div>
+        </div>
+      `;
+      el.classList.remove("hidden");
+    },
+
     _syncBoatDirection: function () {
       if (!this.engine) return;
       const dir = (this._keys.right ? 1 : 0) - (this._keys.left ? 1 : 0);
@@ -4698,14 +4927,30 @@
       if (this.dom.homeShopBtn) {
         this.dom.homeShopBtn.onclick = () => { this.sound.unlock(); this.openShop(); };
       }
+      if (this.dom.homeTicketsBtn) {
+        this.dom.homeTicketsBtn.onclick = () => { this.sound.unlock(); this.openTickets(); };
+      }
       if (this.dom.homeFishpediaBtn) {
         this.dom.homeFishpediaBtn.onclick = () => { this.sound.unlock(); this.openFishpedia(); };
       }
       if (this.dom.resultShopBtn) {
         this.dom.resultShopBtn.onclick = () => { this.sound.unlock(); this.openShop(); };
       }
+      if (this.dom.resultTicketsBtn) {
+        this.dom.resultTicketsBtn.onclick = () => { this.sound.unlock(); this.openTickets(); };
+      }
       if (this.dom.resultFishpediaBtn) {
         this.dom.resultFishpediaBtn.onclick = () => { this.sound.unlock(); this.openFishpedia(); };
+      }
+      if (this.dom.ticketsCloseBtn) {
+        this.dom.ticketsCloseBtn.onclick = () => this.closeTickets();
+      }
+      if (this.dom.ticketQuizBackBtn) {
+        this.dom.ticketQuizBackBtn.onclick = () => {
+          this._activeTicketId = null;
+          this._activeTicketShuffled = null;
+          this._renderTickets();
+        };
       }
       if (this.dom.shopTabBoats) {
         this.dom.shopTabBoats.onclick = () => { this._shopTab = "boats"; this._renderShop(); };
@@ -5140,19 +5385,9 @@
         if (this.combo > this.maxCombo) this.maxCombo = this.combo;
         this.engine.setComboLevel(this.combo);
         if (!this.currentQuestionHasMistake) this.firstTryCorrectCount += 1;
-        if (q.isReview && !this.currentQuestionHasMistake) {
-          this.mistakesClearedCount += 1;
-        }
 
-        // Mistake auto re-queue: if student missed this question earlier, append it to end of queue once for review!
-        let appendedReview = false;
-        if (this.currentQuestionHasMistake && !q.isReview && !this.requeuedIds.has(q.id)) {
-          this.requeuedIds.add(q.id);
-          const reviewCopy = this._shuffleQuestionOptions(q);
-          reviewCopy.isReview = true;
-          this.questions.push(reviewCopy);
-          appendedReview = true;
-        }
+        // Note: Mistakes now issue Fishing Tickets in the 🚨 Tickets Center instead of extending the round!
+        const appendedReview = false;
 
         const comboBonus = (this.combo - 1) * 20;
         let gained = 100 + comboBonus;
@@ -5350,10 +5585,45 @@
         }
       }
 
+      // Issue 🚨 Fishing Tickets (50 🪙 fine each, capped at roundCoinsEarned so wallet never loses prior balance)
+      const roundTicketCount = mistakes.length;
+      const grossCoins = this.roundCoinsEarned;
+      let fineDeducted = 0;
+      if (roundTicketCount > 0) {
+        mistakes.forEach((m) => {
+          const entry = this.mistakeMap.get(m.id);
+          if (entry && entry.question) this._issueTicketForQuestion(entry.question);
+        });
+        fineDeducted = Math.min(grossCoins, roundTicketCount * 50);
+        if (fineDeducted > 0) {
+          this.coins = Math.max(0, this.coins - fineDeducted);
+          this._saveProfile();
+          this._renderCoinsUI(false);
+        }
+      }
+      const netCoins = grossCoins - fineDeducted;
+
       if (this.dom.coinsEarnedBanner) {
-        this.dom.coinsEarnedBanner.textContent = `🪙 Coins Earned This Round: +${this.roundCoinsEarned}  ·  Wallet Total: ${this.coins} Coins`;
+        this.dom.coinsEarnedBanner.textContent =
+          fineDeducted > 0
+            ? `🪙 Earned ${grossCoins} − ${fineDeducted} Fines (${roundTicketCount} Tickets) = +${netCoins} 🪙  ·  Wallet: ${this.coins} 🪙`
+            : `🪙 Coins Earned This Round: +${netCoins}  ·  Wallet Total: ${this.coins} Coins`;
         this.dom.coinsEarnedBanner.classList.remove("hidden");
       }
+
+      if (this.dom.resultTicketsBanner) {
+        const unpaidCount = this.tickets.length;
+        if (unpaidCount > 0) {
+          const reclaimTotal = unpaidCount * 75;
+          this.dom.resultTicketsBanner.textContent = `🚨 You have ${unpaidCount} Unpaid Ticket${unpaidCount > 1 ? "s" : ""}! Clear them in Tickets to earn +${reclaimTotal} 🪙 (+50% Bonus)!`;
+          this.dom.resultTicketsBanner.classList.remove("hidden");
+        } else {
+          this.dom.resultTicketsBanner.classList.add("hidden");
+        }
+      }
+
+      this._renderNextBoatGoal();
+      this._renderTicketsBadge();
 
       // Compute & render light achievement badges
       const achievements = [];
@@ -5381,8 +5651,6 @@
           this.dom.achievementBar.classList.add("hidden");
         }
       }
-
-      this._renderMistakeNotebook(mistakes, completed, total);
 
       if (this.dom.resultModal) {
         this.dom.resultModal.classList.remove("hidden");

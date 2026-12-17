@@ -4849,7 +4849,7 @@
       if (this.dom.btnMoveLeft) this.dom.btnMoveLeft.classList.remove("pressed");
       if (this.dom.btnMoveRight) this.dom.btnMoveRight.classList.remove("pressed");
       if (this.engine) {
-        this.engine.setBoatMoveDirection(0);
+        this.engine.setBoatMoveDir(0);
         this.engine.setPaused(true);
       }
       if (this.sound) this.sound.stopBgm();
@@ -4858,6 +4858,13 @@
       this._syncPauseButton();
       this._renderCoins();
       this._renderTicketsBadge();
+      this._startTriggered = false;
+      if (this.dom.startGameBtn) {
+        this.dom.startGameBtn.onclick = () => {
+          this.sound.unlock();
+          this.initGame(this.config);
+        };
+      }
       if (this.dom.loadingOverlay) {
         this.dom.loadingOverlay.classList.remove("fade-out");
       }

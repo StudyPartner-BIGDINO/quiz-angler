@@ -3530,7 +3530,7 @@
       ctx.arc(0, 0, mf.drawW * 0.58, 0, Math.PI * 2);
       ctx.fill();
 
-      // Golden fish body
+      // Golden fish body (clean glowing silhouette with no circle badge!)
       ctx.save();
       if (mf.dir === 1) ctx.scale(-1, 1);
       ctx.filter = "sepia(1) saturate(4.2) hue-rotate(8deg) brightness(1.18)";
@@ -3538,20 +3538,6 @@
       ctx.filter = "none";
       ctx.restore();
 
-      // Upright ✨? blind-box badge
-      const r = Math.max(13, mf.drawW * 0.13);
-      ctx.fillStyle = "#FEF08A";
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#B45309";
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      ctx.fillStyle = "#78350F";
-      ctx.font = `900 ${Math.round(r * 1.15)}px 'Segoe UI', system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("✨?", 0, 1);
       ctx.restore();
     }
 

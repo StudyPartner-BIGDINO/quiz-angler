@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiz Angler</title>
-  <link rel="stylesheet" href="style.css?v=44" />
+  <link rel="stylesheet" href="style.css?v=45" />
 </head>
 <body>
   <!-- Startup Home & Loading Overlay: Quiz Angler -->
@@ -86,6 +86,7 @@
           <span id="best-badge" class="pill best">🏆 Best: <span id="best-text">0 Qs</span></span>
           <span id="coin-pill" class="pill coins" title="Total Coins (Spend in Shop)">🪙 <span id="coin-text">0</span></span>
           <span id="score-pill" class="pill score">⭐ Score: <span id="score-text">0</span></span>
+          <button id="pause-btn" class="icon-btn pause-btn" title="Pause Game (Esc / P)" aria-label="Pause Game">⏸</button>
           <button id="help-btn" class="icon-btn" title="How to Play" aria-label="How to Play">?</button>
           <button id="mute-btn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
         </div>
@@ -357,6 +358,21 @@
     </div>
   </div>
 
-  <script src="game.js?v=44"></script>
+  <!-- ⏸ Pause Overlay Modal -->
+  <div id="pause-modal" class="modal-backdrop pause-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="pause-modal-card">
+      <div class="pause-icon-badge" aria-hidden="true">⏸</div>
+      <h2 id="pause-title" class="pause-title">Game Paused</h2>
+      <p class="pause-subtitle">Timer and ocean action are safely paused.</p>
+      <div class="pause-actions">
+        <button id="pause-resume-btn" class="primary-btn pause-resume-btn">▶ Resume Fishing</button>
+        <button id="pause-restart-btn" class="pause-sub-btn">🔄 Restart Round</button>
+        <button id="pause-home-btn" class="pause-sub-btn">🏠 Back to Home</button>
+      </div>
+      <div class="pause-hotkey-hint">Shortcut: Press <strong>Esc</strong> or <strong>P</strong> to pause / resume</div>
+    </div>
+  </div>
+
+  <script src="game.js?v=45"></script>
 </body>
 </html>

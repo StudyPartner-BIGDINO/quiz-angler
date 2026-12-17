@@ -4536,6 +4536,9 @@
 
         this.isRunning = true;
         this.isPaused = false;
+        this._userPaused = false;
+        if (this.dom.pauseModal) this.dom.pauseModal.classList.add("hidden");
+        this._syncPauseButton();
         this.sound.setBgmFrozen(false);
         this.sound.startBgm("normal");
         this._startTimer();
@@ -4679,6 +4682,11 @@
         coinText: document.getElementById("coin-text"),
         scorePill: document.getElementById("score-pill"),
         scoreText: document.getElementById("score-text"),
+        pauseBtn: document.getElementById("pause-btn"),
+        pauseModal: document.getElementById("pause-modal"),
+        pauseResumeBtn: document.getElementById("pause-resume-btn"),
+        pauseRestartBtn: document.getElementById("pause-restart-btn"),
+        pauseHomeBtn: document.getElementById("pause-home-btn"),
         helpBtn: document.getElementById("help-btn"),
         muteBtn: document.getElementById("mute-btn"),
         tutorialModal: document.getElementById("tutorial-modal"),
@@ -4757,11 +4765,83 @@
       if (this.dom.tutorialModal) {
         this.dom.tutorialModal.classList.add("hidden");
       }
-      if (!this._tutorialFromHome && this.isRunning) {
+      if (!this._tutorialFromHome && this.isRunning && !this._userPaused) {
         this.isPaused = false;
         if (this.engine) this.engine.setPaused(false);
       }
       this._tutorialFromHome = false;
+    },
+
+    _syncPauseButton: function () {
+      if (!this.dom.pauseBtn) return;
+      const paused = Boolean(this._userPaused);
+      this.dom.pauseBtn.textContent = paused ? "▶" : "⏸";
+      this.dom.pauseBtn.classList.toggle("paused", paused);
+      this.dom.pauseBtn.title = paused ? "Resume Game (Esc / P)" : "Pause Game (Esc / P)";
+      this.dom.pauseBtn.setAttribute("aria-label", paused ? "Resume Game" : "Pause Game");
+    },
+
+    pauseGame: function () {
+      if (!this.isRunning || this._userPaused) return;
+      this._userPaused = true;
+      this.isPaused = true;
+      if (this.engine) this.engine.setPaused(true);
+      this._keys.left = false;
+      this._keys.right = false;
+      if (this.dom.btnMoveLeft) this.dom.btnMoveLeft.classList.remove("pressed");
+      if (this.dom.btnMoveRight) this.dom.btnMoveRight.classList.remove("pressed");
+      this._syncBoatDirection();
+      if (this.sound) this.sound._pauseBgmPlayback();
+      if (this.dom.pauseModal) this.dom.pauseModal.classList.remove("hidden");
+      this._syncPauseButton();
+    },
+
+    resumeGame: function () {
+      if (!this._userPaused) return;
+      this._userPaused = false;
+      if (this.dom.pauseModal) this.dom.pauseModal.classList.add("hidden");
+      this._syncPauseButton();
+      const tutorialOpen = this.dom.tutorialModal && !this.dom.tutorialModal.classList.contains("hidden");
+      if (this.isRunning && !tutorialOpen) {
+        this.isPaused = false;
+        if (this.engine) this.engine.setPaused(false);
+        if (this.sound) this.sound._startBgmPlayback();
+      }
+    },
+
+    togglePause: function () {
+      if (this._userPaused) {
+        this.resumeGame();
+      } else {
+        this.pauseGame();
+      }
+    },
+
+    returnToHome: function () {
+      this.isRunning = false;
+      this.isPaused = false;
+      this._userPaused = false;
+      this._stopTimer();
+      this._keys.left = false;
+      this._keys.right = false;
+      if (this.dom.btnMoveLeft) this.dom.btnMoveLeft.classList.remove("pressed");
+      if (this.dom.btnMoveRight) this.dom.btnMoveRight.classList.remove("pressed");
+      if (this.engine) {
+        this.engine.setBoatMoveDirection(0);
+        this.engine.setPaused(true);
+      }
+      if (this.sound) this.sound.stopBgm();
+      if (this.dom.pauseModal) this.dom.pauseModal.classList.add("hidden");
+      if (this.dom.resultModal) this.dom.resultModal.classList.add("hidden");
+      this._syncPauseButton();
+      this._renderCoins();
+      this._renderTicketsBadge();
+      if (this.dom.loadingOverlay) {
+        this.dom.loadingOverlay.classList.remove("fade-out");
+      }
+      if (this.dom.homeActions) {
+        this.dom.homeActions.classList.remove("hidden");
+      }
     },
 
     openShop: function () {
@@ -5198,6 +5278,33 @@
           this.closeTutorial();
         };
       }
+      if (this.dom.pauseBtn) {
+        this.dom.pauseBtn.onclick = () => {
+          this.sound.unlock();
+          this.togglePause();
+        };
+      }
+      if (this.dom.pauseResumeBtn) {
+        this.dom.pauseResumeBtn.onclick = () => {
+          this.sound.unlock();
+          this.resumeGame();
+        };
+      }
+      if (this.dom.pauseRestartBtn) {
+        this.dom.pauseRestartBtn.onclick = () => {
+          this.sound.unlock();
+          this._userPaused = false;
+          if (this.dom.pauseModal) this.dom.pauseModal.classList.add("hidden");
+          this._syncPauseButton();
+          this.initGame(this.config);
+        };
+      }
+      if (this.dom.pauseHomeBtn) {
+        this.dom.pauseHomeBtn.onclick = () => {
+          this.sound.unlock();
+          this.returnToHome();
+        };
+      }
       if (this.dom.muteBtn) {
         this.dom.muteBtn.onclick = () => {
           this.sound.unlock();
@@ -5219,6 +5326,21 @@
               this.sound.unlock();
               this.closeTutorial();
             }
+            return;
+          }
+          // Allow dismissing pause modal with Escape / P / Space / Enter
+          if (this._userPaused && this.dom.pauseModal && !this.dom.pauseModal.classList.contains("hidden")) {
+            if (e.code === "Escape" || e.code === "KeyP" || e.code === "Space" || e.code === "Enter") {
+              e.preventDefault();
+              this.sound.unlock();
+              this.resumeGame();
+            }
+            return;
+          }
+          // Toggle pause during active gameplay with Escape or P
+          if ((e.code === "Escape" || e.code === "KeyP") && this.isRunning && !this.isPaused) {
+            e.preventDefault();
+            this.pauseGame();
             return;
           }
           if (!this.isRunning || this.isPaused || !this.engine) return;
@@ -5750,6 +5872,9 @@
 
     _finishGame: function (reason = "completed") {
       this.isRunning = false;
+      this._userPaused = false;
+      if (this.dom.pauseModal) this.dom.pauseModal.classList.add("hidden");
+      this._syncPauseButton();
       this.engine.state = "FINISHED";
       this._stopTimer();
       this.sound.playFinish();

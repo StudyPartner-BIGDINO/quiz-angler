@@ -1462,6 +1462,9 @@
       this.equippedBoat = SHOP_BOATS[0];
       this.equippedRod = SHOP_RODS[0];
       this.mysteryFish = null;
+      this.reelBattle = null;
+      this.screenShake = 0;
+      this.currentQuestionIndex = 0;
 
       // Angler animation: null (idle, holding rod) or { type: 'celebrate'|'sad', t, duration }
       this.anglerAnim = null;
@@ -1698,6 +1701,16 @@
         targetRod = 0.16;
         targetBoat = 0.06;
         followRate = 16;
+      } else if (hook.state === "REEL_BATTLE") {
+        // Dramatic tug-of-war battle: rod bent to the max, angler straining back with rapid tugs!
+        const tug = Math.sin(t * 26);
+        const pop = this.reelBattle ? this.reelBattle.tapPop : 0;
+        bend = "strong";
+        targetBody = -0.44 - pop * 0.1 + tug * 0.05;
+        targetOffsetY = (-8 - pop * 3 + tug * 2) * S;
+        targetRod = -0.1 + tug * 0.04;
+        targetBoat = -0.075 - pop * 0.02 + tug * 0.014;
+        followRate = 20;
       } else if (hook.state === "RETRACTING") {
         if (!item) {
           // Missed cast: quick lean back to recover
@@ -1914,9 +1927,12 @@
 
     loadQuestion(question, isFrenzy = false, questionIndex = 0, totalQuestions = 10) {
       this.currentQuestion = question;
+      this.currentQuestionIndex = questionIndex;
       this.isFrenzy = Boolean(isFrenzy);
       this.state = "PLAYING";
       this.anglerAnim = null;
+      this.reelBattle = null;
+      this.screenShake = 0;
 
       // Progressive hook swing speed: starts comfortable (0.95 rad/s) and caps at 1.55 rad/s in late stages
       const progress = totalQuestions > 1 ? clamp(questionIndex / (totalQuestions - 1), 0, 1) : 1;
@@ -2114,10 +2130,90 @@
     }
 
     launchHook() {
-      if (this.state !== "PLAYING" || this.hook.state !== "SWINGING") return false;
+      if (this.state !== "PLAYING") return false;
+      if (this.hook.state === "REEL_BATTLE" && this.reelBattle) {
+        return this.mashReelBattle();
+      }
+      if (this.hook.state !== "SWINGING") return false;
       if (this.isAnglerBusy() || this.waveTransition) return false;
       this.hook.state = "EXTENDING";
       this.sound && this.sound.playLaunch();
+      return true;
+    }
+
+    /** Starts a progressive rapid-tap Tug-of-War Reeling Battle when hooking the Mystery Golden Fish! */
+    _startReelBattle(fish) {
+      const qIdx = this.currentQuestionIndex || 0;
+      let tapsRequired = 11;
+      let pullBackRate = 0.16;
+      let maxDuration = 5.0;
+      let tierLabel = "WARM-UP";
+      if (qIdx >= 6) {
+        tapsRequired = 30;
+        pullBackRate = 0.34;
+        maxDuration = 6.0;
+        tierLabel = "INSANE";
+      } else if (qIdx >= 4) {
+        tapsRequired = 22;
+        pullBackRate = 0.28;
+        maxDuration = 5.5;
+        tierLabel = "HARD";
+      } else if (qIdx >= 2) {
+        tapsRequired = 16;
+        pullBackRate = 0.22;
+        maxDuration = 5.2;
+        tierLabel = "FAST";
+      }
+
+      const rodMult = (this.equippedRod && this.equippedRod.retractMult) || 1;
+      const tapGain = (0.78 / tapsRequired) * rodMult;
+
+      this.reelBattle = {
+        fish,
+        startLength: Math.max(this.hook.length, this.hook.baseLength + 80),
+        progress: 0.26,
+        tapGain,
+        pullBackRate,
+        t: 0,
+        maxDuration,
+        taps: 0,
+        tapPop: 0,
+        tierLabel
+      };
+      this.hook.caughtItem = fish;
+      this.hook.state = "REEL_BATTLE";
+      this.screenShake = 5;
+      this.sound && this.sound.playHookHit();
+      this.sound && this.sound.startReel(true);
+    }
+
+    mashReelBattle() {
+      const b = this.reelBattle;
+      if (!b || this.hook.state !== "REEL_BATTLE") return false;
+      b.taps += 1;
+      b.progress = Math.min(1, b.progress + b.tapGain);
+      b.tapPop = 1;
+      this.screenShake = 6;
+
+      // Splash burst around the thrashing golden fish on every tap!
+      const fx = b.fish.x;
+      const fy = b.fish.y;
+      for (let i = 0; i < 6; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 70 + Math.random() * 140;
+        this.particles.push({
+          x: fx,
+          y: fy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 45,
+          r: 2.5 + Math.random() * 3,
+          color: i % 2 === 0 ? "#FEF08A" : "#E0F2FE",
+          life: 0.28 + Math.random() * 0.16,
+          maxLife: 0.44,
+          gravity: 260,
+          shape: i % 3 === 0 ? "star" : "dot"
+        });
+      }
       return true;
     }
 
@@ -2600,6 +2696,9 @@
         }
       }
 
+      if (this.screenShake > 0) {
+        this.screenShake = Math.max(0, this.screenShake - dt * 28);
+      }
       this._updateRodMotion(dt);
       this._updateHookOrigin();
 
@@ -2702,6 +2801,11 @@
         }
 
         if (hit) {
+          if (hit.kind === "mysteryFish") {
+            this._startReelBattle(hit);
+            this._updateHookOrigin();
+            return;
+          }
           hook.caughtItem = hit;
           hook.state = "RETRACTING";
           this.sound && this.sound.playHookHit();
@@ -2713,6 +2817,47 @@
         if (tip.x <= 10 || tip.x >= this.width - 10 || tip.y >= this.height - 8) {
           hook.caughtItem = null;
           hook.state = "RETRACTING";
+        }
+      } else if (hook.state === "REEL_BATTLE" && this.reelBattle) {
+        const b = this.reelBattle;
+        b.t += dt;
+        b.tapPop = Math.max(0, b.tapPop - dt * 6);
+        b.progress = Math.max(0, b.progress - b.pullBackRate * dt);
+
+        // Visually pull fish closer as progress climbs from 0 -> 1, with wild thrashing!
+        const targetLen = b.startLength + (hook.baseLength - b.startLength) * clamp(b.progress, 0, 1);
+        hook.length += (targetLen - hook.length) * Math.min(1, dt * 16);
+
+        const tip = this._getHookTip();
+        const d = this._hookDir();
+        const thrash = Math.sin(this.elapsedTime * 36) * (10 + (1 - b.progress) * 10);
+        b.fish.x = tip.x + d.x * b.fish.hangOffset + thrash;
+        b.fish.y = tip.y + d.y * b.fish.hangOffset + Math.cos(this.elapsedTime * 28) * 5;
+        b.fish.animTime += dt * FISH.fps * 2.4;
+
+        if (b.progress >= 1) {
+          // Won the tug-of-war!
+          const caught = b.fish;
+          this.reelBattle = null;
+          hook.caughtItem = null;
+          hook.length = hook.baseLength;
+          hook.state = "SWINGING";
+          this.sound && this.sound.stopReel();
+          this._updateHookOrigin();
+          this._resolveCaughtItem(caught);
+        } else if ((b.t > 0.65 && b.progress <= 0.001) || b.t >= b.maxDuration) {
+          // Golden fish broke free and escaped!
+          const escX = b.fish.x;
+          const escY = b.fish.y;
+          b.fish.alive = false;
+          this.reelBattle = null;
+          hook.caughtItem = null;
+          hook.length = hook.baseLength;
+          hook.state = "SWINGING";
+          this.sound && this.sound.stopReel();
+          this._spawnBurst(escX, escY, "#E0F2FE", 18);
+          this.addFloatingText(escX, escY - 12, "💨 It got away!", "#FCA5A5");
+          this._updateHookOrigin();
         }
       } else if (hook.state === "RETRACTING") {
         // Golden Hook boost (Combo x3+) + equipped rod speed multiplier
@@ -2797,6 +2942,13 @@
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "medium";
 
+      ctx.save();
+      if (this.screenShake > 0.2) {
+        const sx = (Math.random() - 0.5) * this.screenShake * 2;
+        const sy = (Math.random() - 0.5) * this.screenShake * 2;
+        ctx.translate(sx, sy);
+      }
+
       this._drawBackground(ctx, w, h);
       this._drawLighting(ctx, w, h);
       this._drawAmbientSchools(ctx, w, h);
@@ -2813,10 +2965,77 @@
       this._drawFreezeOverlay(ctx, w, h);
       this._drawTimeFreezeOverlay(ctx, w, h);
       this._drawParticles(ctx);
+      this._drawReelBattleUI(ctx, w, h);
       this._drawCelebration(ctx, w, h);
       this._drawFloatingTexts(ctx);
       this._drawWaveTransition(ctx, w, h);
       this._drawPersistentCombo(ctx, w, h);
+      ctx.restore();
+    }
+
+    /** High-energy rapid-tap Tug-of-War HUD when battling the Mystery Golden Fish! */
+    _drawReelBattleUI(ctx, w, h) {
+      const b = this.reelBattle;
+      if (!b || this.hook.state !== "REEL_BATTLE") return;
+
+      const cx = w * 0.5;
+      const cy = Math.max(this.surfaceY + 42, h * 0.34);
+      const popScale = 1 + b.tapPop * 0.16;
+      const timeLeft = Math.max(0, b.maxDuration - b.t);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Bouncing neon prompt: TAP FAST!
+      ctx.save();
+      ctx.scale(popScale, popScale);
+      const titleSize = Math.round(clamp(w * 0.036, 22, 34));
+      ctx.font = `900 italic ${titleSize}px 'Segoe UI', system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = "#78350F";
+      ctx.strokeText("⚡ TAP FAST! (CLICK / SPACE)", 0, -28);
+      ctx.fillStyle = b.tapPop > 0.3 ? "#FFFFFF" : "#FDE047";
+      ctx.fillText("⚡ TAP FAST! (CLICK / SPACE)", 0, -28);
+      ctx.restore();
+
+      // Tug-of-War Progress Bar
+      const barW = clamp(w * 0.38, 240, 380);
+      const barH = 24;
+      const bx = -barW / 2;
+      const by = -4;
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
+      ctx.strokeStyle = "#FEF08A";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, barW, barH, 999);
+      ctx.fill();
+      ctx.stroke();
+
+      const fillW = Math.max(8, (barW - 6) * clamp(b.progress, 0, 1));
+      const grad = ctx.createLinearGradient(bx, 0, bx + barW, 0);
+      grad.addColorStop(0, "#EF4444");
+      grad.addColorStop(0.5, "#F97316");
+      grad.addColorStop(1, "#FDE047");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(bx + 3, by + 3, fillW, barH - 6, 999);
+      ctx.fill();
+
+      // Sub-info: Tier badge & time left
+      ctx.font = "900 13px 'Segoe UI', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#FEF9C3";
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 4;
+      const subTxt = `🐟 GOLDEN FISH (${b.tierLabel}) · ${timeLeft.toFixed(1)}s LEFT · TIMER PAUSED`;
+      ctx.strokeText(subTxt, 0, by + barH + 18);
+      ctx.fillText(subTxt, 0, by + barH + 18);
+
+      ctx.restore();
     }
 
     _sunScreenPos() {
@@ -4843,9 +5062,9 @@
         const correctText = `${q.answer}. ${(q.options && q.options[q.answer]) || ""}`;
         if (fb) {
           fb.className = "ticket-quiz-feedback burned";
-          fb.textContent = `🔥 TICKET BURNED! Your ${fine} 🪙 fine is lost! (Correct Answer: ${correctText})`;
+          fb.textContent = `🔥 TICKET BURNED! Your ${fine} 🪙 fine is lost! (Correct Answer: ${correctText}) — Click ✕ to close.`;
         }
-        setTimeout(() => this._closeTicketQuizModal(), 2000);
+        // Stay open until player reads the correct answer and clicks top-right ✕!
       }
     },
 
@@ -5008,6 +5227,7 @@
           }
           if (e.code === "Space" || e.code === "ArrowDown") {
             e.preventDefault();
+            if (e.repeat && this.engine.reelBattle) return; // Require real rapid taps during Tug-of-War!
             this.sound.unlock();
             this.engine.launchHook();
           }
@@ -5041,8 +5261,8 @@
       this.timerInterval = setInterval(() => {
         if (!this.isRunning || this.isPaused) return;
         this.totalSeconds += 1;
-        // Pause countdown while Freeze Time power-up is active
-        if (this.engine && this.engine.timeFreezeTimer > 0) {
+        // Pause countdown while Freeze Time power-up OR Golden Fish Tug-of-War battle is active
+        if (this.engine && (this.engine.timeFreezeTimer > 0 || this.engine.reelBattle)) {
           this._renderTimer();
           return;
         }

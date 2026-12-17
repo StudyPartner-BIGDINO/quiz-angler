@@ -2228,19 +2228,26 @@ body {
   border-radius: 999px;
 }
 
-.ticket-back-btn {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
-  border-radius: 999px;
-  padding: 5px 13px;
-  font-size: 12px;
-  font-weight: 800;
-  color: #f8fafc;
+.ticket-close-x {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
 }
 
-.ticket-back-btn:hover {
-  background: rgba(255, 255, 255, 0.22);
+.ticket-close-x:hover {
+  background: rgba(239, 68, 68, 0.85);
+  border-color: #fecaca;
+  transform: scale(1.08);
 }
 
 .ticket-quiz-question {

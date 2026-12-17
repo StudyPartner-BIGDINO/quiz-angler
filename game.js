@@ -4856,7 +4856,7 @@
       if (this.dom.pauseModal) this.dom.pauseModal.classList.add("hidden");
       if (this.dom.resultModal) this.dom.resultModal.classList.add("hidden");
       this._syncPauseButton();
-      this._renderCoins();
+      this._renderCoinsUI(false);
       this._renderTicketsBadge();
       this._startTriggered = false;
       if (this.dom.startGameBtn) {

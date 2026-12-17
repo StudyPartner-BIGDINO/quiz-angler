@@ -4376,7 +4376,7 @@
       [this.dom.homeTicketBadge, this.dom.resultTicketBadge].forEach((badge) => {
         if (!badge) return;
         badge.textContent = String(count);
-        badge.classList.toggle("hidden", badge !== this.dom.homeTicketBadge && count <= 0);
+        badge.classList.toggle("hidden", count <= 0);
       });
     },
 
@@ -4961,8 +4961,8 @@
         listEl.innerHTML = `
           <div class="perfect-badge">
             <div class="perfect-icon">✅</div>
-            <div class="perfect-title">Clean Record! No Unpaid Tickets!</div>
-            <div class="perfect-sub">You've cleared all your fishing tickets. Keep sailing and earning coins!</div>
+            <div class="perfect-title">Clean Record! No Unpaid Fine Tickets!</div>
+            <div class="perfect-sub">You've cleared all your fine tickets. Keep sailing and earning coins!</div>
           </div>
         `;
         return;
@@ -4978,7 +4978,7 @@
         body.className = "ticket-card-body";
         body.innerHTML = `
           <div class="ticket-card-meta">
-            <span class="ticket-id-tag">🚨 TICKET #${idx + 1}</span>
+            <span class="ticket-id-tag">🚨 FINE TICKET #${idx + 1}</span>
             <span class="ticket-fine-tag">1 Chance · Win +${reward} 🪙 (+50%) or 🔥 Burn ${fine} 🪙</span>
           </div>
           <div class="ticket-card-q">${this._escapeHtml(ticket.question).replace(/\n/g, " ")}</div>
@@ -5841,7 +5841,7 @@
       if (this.dom.coinsEarnedBanner) {
         this.dom.coinsEarnedBanner.textContent =
           fineDeducted > 0
-            ? `🪙 Earned ${grossCoins} − ${fineDeducted} Fines (${roundTicketCount} Tickets) = +${netCoins} 🪙  ·  Wallet: ${this.coins} 🪙`
+            ? `🪙 Earned ${grossCoins} − ${fineDeducted} Fines (${roundTicketCount} Fine Ticket${roundTicketCount > 1 ? "s" : ""}) = +${netCoins} 🪙  ·  Wallet: ${this.coins} 🪙`
             : `🪙 Coins Earned This Round: +${netCoins}  ·  Wallet Total: ${this.coins} Coins`;
         this.dom.coinsEarnedBanner.classList.remove("hidden");
       }
@@ -5850,7 +5850,7 @@
         const unpaidCount = this.tickets.length;
         if (unpaidCount > 0) {
           const reclaimTotal = unpaidCount * 75;
-          this.dom.resultTicketsBanner.textContent = `🚨 You have ${unpaidCount} Unpaid Ticket${unpaidCount > 1 ? "s" : ""}! Clear them in Tickets to earn +${reclaimTotal} 🪙 (+50% Bonus)!`;
+          this.dom.resultTicketsBanner.textContent = `🚨 You have ${unpaidCount} Unpaid Fine Ticket${unpaidCount > 1 ? "s" : ""}! Clear them in Fine Tickets to earn +${reclaimTotal} 🪙 (+50% Bonus)!`;
           this.dom.resultTicketsBanner.classList.remove("hidden");
         } else {
           this.dom.resultTicketsBanner.classList.add("hidden");

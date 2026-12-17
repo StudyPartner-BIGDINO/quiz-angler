@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiz Angler</title>
-  <link rel="stylesheet" href="style.css?v=42" />
+  <link rel="stylesheet" href="style.css?v=43" />
 </head>
 <body>
   <!-- Startup Home & Loading Overlay: Quiz Angler -->
@@ -55,8 +55,8 @@
             Shop
           </button>
           <button id="home-tickets-btn" class="home-sub-btn">
-            <span class="item-art"><img src="PIC/menu-items/tickets.png" alt="Tickets" /><span id="home-ticket-badge" class="item-count hidden">0</span></span>
-            Tickets
+            <span class="item-art"><img src="PIC/menu-items/tickets.png" alt="Fine Tickets" /><span id="home-ticket-badge" class="item-count hidden">0</span></span>
+            Fine Tickets
           </button>
           <button id="home-fishpedia-btn" class="home-sub-btn">
             <span class="item-art"><img src="PIC/menu-items/fishpedia.png" alt="" /></span>
@@ -274,7 +274,7 @@
 
         <div class="modal-actions victory-actions">
           <button id="result-shop-btn" class="secondary-btn">🛒 Shop</button>
-          <button id="result-tickets-btn" class="secondary-btn">🚨 Tickets <span id="result-ticket-badge" class="ticket-badge hidden">0</span></button>
+          <button id="result-tickets-btn" class="secondary-btn">🚨 Fine Tickets <span id="result-ticket-badge" class="ticket-badge hidden">0</span></button>
           <button id="result-fishpedia-btn" class="secondary-btn">📖 Fishpedia</button>
           <button id="replay-btn" class="primary-btn victory-play-btn">▶ Play Again</button>
         </div>
@@ -287,7 +287,7 @@
     <div class="modal-card meta-card tickets-center-card">
       <div class="modal-header meta-header-row tickets-header">
         <div>
-          <h2 id="tickets-title">🚨 Fishing Tickets</h2>
+          <h2 id="tickets-title">🚨 Fine Tickets</h2>
           <div class="result-subtitle">1 Chance Only! Answer right for <strong>+75 🪙 (+50%)</strong> · Wrong = <strong>🔥 Ticket Burned!</strong></div>
         </div>
         <div class="shop-balance-pill">🪙 <strong id="tickets-coin-balance">0</strong></div>
@@ -296,7 +296,7 @@
       <div id="tickets-list" class="tickets-list"></div>
 
       <div class="modal-actions">
-        <button id="tickets-close-btn" class="primary-btn">Close Tickets</button>
+        <button id="tickets-close-btn" class="primary-btn">Close Fine Tickets</button>
       </div>
     </div>
   </div>
@@ -305,7 +305,7 @@
   <div id="ticket-quiz-modal" class="modal-backdrop ticket-spotlight-backdrop hidden" role="dialog" aria-modal="true">
     <div class="ticket-spotlight-card">
       <div class="ticket-spotlight-header">
-        <span class="ticket-quiz-tag">🚨 ONE-SHOT TICKET · WIN +75 🪙 OR 🔥 BURN</span>
+        <span class="ticket-quiz-tag">🚨 ONE-SHOT FINE TICKET · WIN +75 🪙 OR 🔥 BURN</span>
         <button id="ticket-quiz-back-btn" class="ticket-close-x" type="button" title="Close" aria-label="Close">✕</button>
       </div>
       <div id="ticket-quiz-question" class="ticket-quiz-question"></div>
@@ -357,6 +357,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=42"></script>
+  <script src="game.js?v=43"></script>
 </body>
 </html>

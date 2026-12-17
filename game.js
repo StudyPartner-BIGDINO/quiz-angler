@@ -2027,27 +2027,62 @@
         this.fishes.push(makeFish(null, laneIndex, true, xPos, species));
       });
 
-      // Spawn ✨ Mystery Golden Fish frequently (guaranteed on Q1, Q2, Q4, Q6, Q8; 80% on others) at a fair speed!
+      // Spawn ✨ Mystery Golden Fish across all 8 species — size directly signals difficulty!
+      // Q1-Q2: Easy small golden fish; Q3+: alternating Easy / Medium / Hard (Giant Golden Shark & Manta Ray!)
       this.mysteryFish = null;
       const shouldSpawnMystery =
-        questionIndex === 0 || questionIndex === 1 || questionIndex % 2 === 1 || Math.random() < 0.8;
+        questionIndex === 0 || questionIndex === 1 || questionIndex % 2 === 1 || Math.random() < 0.85;
       if (shouldSpawnMystery) {
+        const easyPool = [
+          { fishKey: "fishB", speciesId: "tilapia", name: "Golden Tilapia", sizeScale: 1.02, tier: "EASY", tapsRequired: 10, pullBackRate: 0.08, maxDuration: 5.5, baseCoins: 50, speed: 102 },
+          { fishKey: "fishA", speciesId: "sebarau", name: "Golden Sebarau", sizeScale: 1.08, tier: "EASY", tapsRequired: 10, pullBackRate: 0.08, maxDuration: 5.5, baseCoins: 50, speed: 108 }
+        ];
+        const mediumPool = [
+          { fishKey: "fishC", speciesId: "patin", name: "Golden Patin", sizeScale: 1.24, tier: "MEDIUM", tapsRequired: 15, pullBackRate: 0.15, maxDuration: 5.8, baseCoins: 80, speed: 112 },
+          { fishKey: "fishD", speciesId: "haruan", name: "Golden Haruan", sizeScale: 1.32, tier: "MEDIUM", tapsRequired: 16, pullBackRate: 0.16, maxDuration: 5.8, baseCoins: 80, speed: 114 },
+          { fishKey: "fishCatfish", speciesId: "catfish", name: "Golden Catfish", sizeScale: 1.30, tier: "MEDIUM", tapsRequired: 16, pullBackRate: 0.16, maxDuration: 5.8, baseCoins: 80, speed: 110 },
+          { fishKey: "fishToman", speciesId: "toman", name: "Golden Toman", sizeScale: 1.38, tier: "MEDIUM", tapsRequired: 16, pullBackRate: 0.17, maxDuration: 5.8, baseCoins: 85, speed: 120 }
+        ];
+        const hardPool = [
+          { fishKey: "fishShark", speciesId: "shark", name: "Golden Shark", sizeScale: 1.72, tier: "HARD", tapsRequired: 22, pullBackRate: 0.24, maxDuration: 6.2, baseCoins: 120, speed: 122 },
+          { fishKey: "fishManta", speciesId: "manta", name: "Golden Manta Ray", sizeScale: 1.82, tier: "HARD", tapsRequired: 22, pullBackRate: 0.24, maxDuration: 6.2, baseCoins: 120, speed: 102 }
+        ];
+
+        const qNum = questionIndex + 1;
+        let chosenPool = easyPool;
+        if (qNum <= 2 || qNum === 4 || qNum === 8) {
+          chosenPool = easyPool;
+        } else if (qNum === 3 || qNum === 6) {
+          chosenPool = mediumPool;
+        } else {
+          // Q5, Q7, Q9, Q10+: Giant Golden Shark / Golden Manta Ray!
+          chosenPool = hardPool;
+        }
+
+        const spec = chosenPool[Math.floor(Math.random() * chosenPool.length)];
         const mLane = Math.floor(Math.random() * 4);
         const mDir = Math.random() < 0.5 ? 1 : -1;
-        const mW = drawW * 1.22;
-        const mH = drawH * 1.22;
+        const mW = drawW * spec.sizeScale;
+        const mH = drawH * spec.sizeScale;
         this.mysteryFish = {
           kind: "mysteryFish",
-          fishKey: "fishA",
+          fishKey: spec.fishKey,
+          speciesId: spec.speciesId,
+          speciesName: spec.name,
+          tier: spec.tier,
+          tapsRequired: spec.tapsRequired,
+          pullBackRate: spec.pullBackRate,
+          maxDuration: spec.maxDuration,
+          baseCoins: spec.baseCoins,
           x: mDir > 0 ? margin : this.width - margin,
           y: lanes.top + lanes.height * (mLane + 0.5),
           baseY: lanes.top + lanes.height * (mLane + 0.5),
-          vx: (105 + Math.random() * 26) * mDir,
+          vx: (spec.speed + Math.random() * 20) * mDir,
           dir: mDir,
           drawW: mW,
           drawH: mH,
-          radius: Math.min(mW * 0.34, 48),
-          hangOffset: mW * 0.34,
+          radius: Math.min(mW * 0.32, 56),
+          hangOffset: Math.min(mW * 0.34, 70),
           waveAmp: 7,
           waveFreq: 2.3,
           wavePhase: Math.random() * Math.PI * 2,
@@ -2141,48 +2176,12 @@
       return true;
     }
 
-    /** Starts an alternating-pacing Tug-of-War Reeling Battle (Q1-Q2 Easy, Q3 Hard, Q4 Easy, Q5 Hard...) */
+    /** Starts a Tug-of-War Reeling Battle scaled directly to the hooked Golden Fish's size/tier (Easy / Medium / Hard)! */
     _startReelBattle(fish) {
-      const qNum = (this.currentQuestionIndex || 0) + 1; // 1-based question number
-      let tapsRequired = 10;
-      let pullBackRate = 0.08;
-      let maxDuration = 5.5;
-      let tierLabel = "EASY";
-
-      if (qNum <= 2) {
-        // Q1, Q2: Easy warm-up
-        tapsRequired = 10;
-        pullBackRate = 0.08;
-        maxDuration = 5.5;
-        tierLabel = "EASY";
-      } else if (qNum % 2 === 0 && qNum < 10) {
-        // Q4, Q6, Q8: Easy breather rounds (tension & release!)
-        tapsRequired = 11;
-        pullBackRate = 0.09;
-        maxDuration = 5.5;
-        tierLabel = "EASY";
-      } else if (qNum === 3) {
-        tapsRequired = 18;
-        pullBackRate = 0.19;
-        maxDuration = 5.4;
-        tierLabel = "HARD";
-      } else if (qNum === 5) {
-        tapsRequired = 21;
-        pullBackRate = 0.22;
-        maxDuration = 5.6;
-        tierLabel = "HARD";
-      } else if (qNum === 7) {
-        tapsRequired = 25;
-        pullBackRate = 0.26;
-        maxDuration = 5.8;
-        tierLabel = "EXPERT";
-      } else {
-        // Q9, Q10+ finale: Insane speed challenge!
-        tapsRequired = 30;
-        pullBackRate = 0.30;
-        maxDuration = 6.0;
-        tierLabel = "INSANE";
-      }
+      const tapsRequired = fish.tapsRequired || 10;
+      const pullBackRate = fish.pullBackRate || 0.08;
+      const maxDuration = fish.maxDuration || 5.5;
+      const tierLabel = fish.tier || "EASY";
 
       const rodMult = (this.equippedRod && this.equippedRod.retractMult) || 1;
       const tapGain = (0.72 / tapsRequired) * rodMult;
@@ -2943,7 +2942,7 @@
         this.sound && this.sound.playCombo(4);
         this.spawnSuccessCoins(pos.x, pos.y + 20);
         if (this.callbacks.onMysteryFishCaught) {
-          this.callbacks.onMysteryFishCaught({ x: pos.x, y: pos.y + 40 });
+          this.callbacks.onMysteryFishCaught({ x: pos.x, y: pos.y + 40 }, item);
         }
       } else if (item.kind === "powerup") {
         item.alive = false;
@@ -3055,7 +3054,8 @@
       ctx.fillStyle = "#FEF9C3";
       ctx.strokeStyle = "#0F172A";
       ctx.lineWidth = 4;
-      const subTxt = `🐟 GOLDEN FISH (${b.tierLabel}) · ${timeLeft.toFixed(1)}s LEFT · TIMER PAUSED`;
+      const fishTitle = (b.fish && b.fish.speciesName ? b.fish.speciesName.toUpperCase() : "GOLDEN FISH");
+      const subTxt = `✨ ${fishTitle} (${b.tierLabel}) · ${timeLeft.toFixed(1)}s LEFT · TIMER PAUSED`;
       ctx.strokeText(subTxt, 0, by + barH + 18);
       ctx.fillText(subTxt, 0, by + barH + 18);
 
@@ -3595,7 +3595,7 @@
         this.sound && this.sound.playCombo(4);
         this.spawnSuccessCoins(pos.x, pos.y + 20);
         if (this.callbacks.onMysteryFishCaught) {
-          this.callbacks.onMysteryFishCaught({ x: pos.x, y: pos.y + 40 });
+          this.callbacks.onMysteryFishCaught({ x: pos.x, y: pos.y + 40 }, item);
         }
       } else if (item.kind === "powerup") {
         this._drawPowerupItem(ctx, item);
@@ -4531,7 +4531,7 @@
               onFishCaught: (fish, pos) => this._onFishCaught(fish, pos),
               onBonusCaught: (subType, pos) => this._onBonusCaught(subType, pos),
               onPowerupCollected: (subType, pos) => this._onPowerupCollected(subType, pos),
-              onMysteryFishCaught: (pos) => this._onMysteryFishCaught(pos),
+              onMysteryFishCaught: (pos, fish) => this._onMysteryFishCaught(pos, fish),
               onBuffTick: (buffs) => this._updatePowerupBuffUI(buffs)
             },
             this.sound
@@ -5552,23 +5552,37 @@
       }
     },
 
-    /** Blind-box reward when catching the rare fast-swimming ✨ Mystery Golden Fish! */
-    _onMysteryFishCaught: function (pos) {
+    /** Tier-scaled blind-box reward when winning a Golden Fish Tug-of-War battle! */
+    _onMysteryFishCaught: function (pos, fish) {
       this.mysteryCaughtThisRound += 1;
       const boat = this._getEquippedBoat();
       const q = this.questions[this.currentIndex];
-      const roll = Math.random();
+      const tier = (fish && fish.tier) || "EASY";
+      const baseCoins = (fish && fish.baseCoins) || 50;
+      const spId = (fish && fish.speciesId) || "shark";
 
-      if (roll < 0.45) {
-        // Outcome 1: Unlock / upgrade one of the 4 Ocean Giants in Fishpedia + 40 Coins!
-        const giants = ["toman", "catfish", "shark", "manta"];
-        const pickId = giants[Math.floor(Math.random() * giants.length)];
-        const catchInfo = this._recordFishCatch(pickId, Math.random() < 0.35);
-        const coinsGain = this._addCoins(40 * boat.coinMult);
+      // HARD tier (Giant Golden Shark / Golden Manta Ray): GUARANTEED Shiny Fishpedia unlock + huge coin jackpot!
+      if (tier === "HARD") {
+        const catchInfo = this._recordFishCatch(spId, true);
+        const coinsGain = this._addCoins(baseCoins * boat.coinMult);
+        this.score += 150;
+        this._renderStatus();
+        const label = catchInfo ? `✨ SHINY ${catchInfo.species.name} (${catchInfo.weight} kg)` : "GIANT GOLDEN CATCH";
+        this.engine.triggerMysteryCelebration("👑 GIANT CATCH!", `${label} · +${coinsGain} 🪙!`);
+        this._showToast(`👑 ${label}! +${coinsGain} Coins & +150 pts!`, "bonus");
+        return;
+      }
+
+      // MEDIUM / EASY: Unlock caught golden species (with Shiny chance) OR 50/50 Hint + scaled coins!
+      const roll = Math.random();
+      if (roll < 0.65) {
+        const shinyChance = tier === "MEDIUM" ? 0.55 : 0.35;
+        const catchInfo = this._recordFishCatch(spId, Math.random() < shinyChance);
+        const coinsGain = this._addCoins(baseCoins * boat.coinMult);
         if (catchInfo) {
           const shinyTag = catchInfo.isShiny ? "✨ SHINY " : "";
           this.engine.triggerMysteryCelebration(
-            "🎁 MYSTERY CATCH!",
+            "🎁 GOLDEN CATCH!",
             `${shinyTag}${catchInfo.species.name} (${catchInfo.weight} kg) · +${coinsGain} 🪙`
           );
           this._showToast(
@@ -5576,23 +5590,15 @@
             "bonus"
           );
         }
-      } else if (roll < 0.75 && q) {
-        // Outcome 2: 50/50 Magic (remove 2 wrong A/B/C/D fishes) + 30 Coins!
+      } else if (q) {
         const removed = this.engine.eliminateWrongFishes(q.answer, 2);
         removed.forEach((l) => this._markOptionEliminated(l));
-        const coinsGain = this._addCoins(30 * boat.coinMult);
+        const coinsGain = this._addCoins(Math.round(baseCoins * 0.8) * boat.coinMult);
         this.engine.triggerMysteryCelebration(
           "✨ 50/50 MAGIC!",
           removed.length > 0 ? `Removed ${removed.join(" & ")}! · +${coinsGain} 🪙` : `Gold Bonus! +${coinsGain} 🪙`
         );
-        this._showToast(`✨ Mystery Golden Fish: 50/50 Hint & +${coinsGain} Coins!`, "bonus");
-      } else {
-        // Outcome 3: Gold Coin Jackpot (+80 Coins!)
-        const coinsGain = this._addCoins(80 * boat.coinMult);
-        this.score += 100;
-        this._renderStatus();
-        this.engine.triggerMysteryCelebration("💰 GOLD JACKPOT!", `+${coinsGain} COINS & +100 PTS!`);
-        this._showToast(`💰 Mystery Golden Fish Jackpot! +${coinsGain} Coins!`, "bonus");
+        this._showToast(`✨ Golden Fish: 50/50 Hint & +${coinsGain} Coins!`, "bonus");
       }
     },
 

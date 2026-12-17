@@ -42,111 +42,57 @@ body {
   height: 100vh;
 }
 
-/* ================= Top: Fixed-Height Sunny Wooden Boat & Parchment Panel ================= */
+/* Ocean quiz panel */
 .top-panel {
-  flex: 0 0 clamp(160px, 24vh, 192px);
-  height: clamp(160px, 24vh, 192px);
-  min-height: clamp(160px, 24vh, 192px);
-  max-height: clamp(160px, 24vh, 192px);
-  overflow: hidden;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 248, 225, 0.05) 0px,
-      rgba(255, 248, 225, 0.05) 2px,
-      transparent 2px,
-      transparent 14px
-    ),
-    linear-gradient(180deg, #cf8e46 0%, #b06a29 58%, #8f4f1c 100%);
-  border-bottom: 4px solid var(--wood-border);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 244, 214, 0.5),
-    0 5px 14px rgba(42, 18, 4, 0.35);
-  padding: 6px 14px 8px;
+  --edge: clamp(8px, 1.2vw, 24px);
+  flex: 0 0 clamp(164px, 24vh, 212px);
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 5px;
+  gap: clamp(5px, 1vh, 10px);
+  padding: 0 var(--edge) 10px;
+  background: radial-gradient(ellipse at 50% 120%, #20d9eb, transparent 72%),
+    linear-gradient(#00679a, #00a9d5 58%, #0276b4);
+  box-shadow: inset 0 -2px 4px #80faff, 0 4px 12px #00336155;
   z-index: 10;
 }
-
+.status-bar, .status-left, .status-right, .pill {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.5vw, 32px);
+}
 .status-bar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
+  position: relative;
   justify-content: space-between;
-  gap: 8px;
-  flex-wrap: nowrap;
-}
-
-.status-left,
-.status-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.pill {
-  background: linear-gradient(180deg, #fffdf5 0%, #fdecc8 100%);
-  border: 2px solid #8c4a16;
-  border-radius: 999px;
-  padding: 3px 11px;
-  font-size: 13px;
+  margin-inline: calc(-1 * var(--edge));
+  padding: 3px var(--edge);
+  background: linear-gradient(110deg, #04365b, #006e8b, #033963);
+  border-bottom: 1px solid #66efffb3;
+  color: white;
+  font-size: clamp(13px, 1.13vw, 21px);
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 2px #00274780;
+}
+.pill {
+  gap: .32em;
   white-space: nowrap;
-  color: var(--ink-dark);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.85),
-    0 3px 0 #5c2d0c;
+  border-radius: 10px;
+  transition: transform .2s;
 }
-
-.pill.subject {
-  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-  border-color: #075985;
-  color: #ffffff;
-  text-shadow: 0 1px 1px rgba(7, 89, 133, 0.65);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.55),
-    0 3px 0 #0c4a6e;
+.pill.subject::before { content: "📘"; font-size: 1.25em; }
+#progress-text, #coin-pill, #score-pill {
+  border-left: 1px solid #95eeff88;
+  border-radius: 0;
+  padding-left: clamp(8px, 1.5vw, 32px);
 }
-
-.pill.coins {
-  background: linear-gradient(180deg, #fef9c3 0%, #facc15 100%);
-  border-color: #92400e;
-  color: #451a03;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.8),
-    0 3px 0 #78350f;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.pill.coins.pop {
-  transform: scale(1.22);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.9),
-    0 3px 0 #78350f,
-    0 0 18px rgba(250, 204, 21, 0.95);
-}
-
-.pill.score {
-  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
-  border-color: #92400e;
-  color: #451a03;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.75),
-    0 3px 0 #78350f;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.pill.score.pop {
-  transform: scale(1.2);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.9),
-    0 3px 0 #78350f,
-    0 0 18px rgba(250, 204, 21, 0.95);
+.pill.pop { transform: scale(1.16); color: #ffec82; }
+@media (min-width: 1080px) {
+  .pill.timer { position: absolute; left: 50%; translate: -50% 0; font-size: 1.2em; }
+  .status-bar:has(.review:not(.hidden), .frenzy:not(.hidden)) .timer {
+    position: static;
+    translate: none;
+  }
 }
 
 .pill.combo {
@@ -190,10 +136,7 @@ body {
   100% { transform: scale(1.06) rotate(0deg); }
 }
 
-.pill.timer {
-  color: var(--ink-dark);
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
+.pill.timer { padding: 2px 6px; }
 
 .pill.timer.urgent {
   background: linear-gradient(180deg, #fca5a5 0%, #ef4444 100%);
@@ -244,16 +187,6 @@ body {
     0 3px 0 #4c1d95;
 }
 
-.pill.best {
-  background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
-  border-color: #a16207;
-  color: #713f12;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.85),
-    0 3px 0 #78350f;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
 .pill.best.new-record {
   background: linear-gradient(120deg, #fde047 0%, #f97316 50%, #ec4899 100%);
   border-color: #fef08a;
@@ -275,47 +208,31 @@ body {
   50% { transform: scale(1.07); }
 }
 
-.icon-btn {
-  background: linear-gradient(180deg, #fffdf5 0%, #fde68a 100%);
-  border: 2px solid #8c4a16;
-  color: var(--ink-dark);
-  border-radius: 999px;
-  width: 34px;
-  height: 29px;
+.status-bar .icon-btn {
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  width: clamp(30px, 2.3vw, 44px);
+  aspect-ratio: 1;
+  color: white;
+  font: inherit;
   cursor: pointer;
-  font-size: 15px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.85),
-    0 3px 0 #5c2d0c;
-  transition: transform 0.1s ease;
 }
+#help-btn { border: 2px solid currentColor; }
+.status-bar .icon-btn:hover { background: #ffffff30; }
 
-.icon-btn:hover {
-  filter: brightness(1.05);
-}
-
-.icon-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #5c2d0c;
-}
-
-/* Parchment Question Card (auto-fit font ensures ZERO overflow & ZERO scrollbar) */
 .question-box {
-  flex: 1 1 0;
+  flex: 1;
   min-height: 0;
-  overflow: hidden;
-  background: linear-gradient(180deg, var(--parchment-top) 0%, var(--parchment-bot) 100%);
-  border: 2.5px solid #92400e;
-  border-radius: 13px;
-  padding: 5px 14px;
   display: flex;
   align-items: center;
-  box-shadow:
-    inset 0 2px 5px rgba(180, 83, 9, 0.14),
-    0 3px 0 #5c2d0c;
+  text-align: center;
+  padding: 5px 12px;
+  border: 2px solid #efffff;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at center, #f8ffff, transparent 78%),
+    linear-gradient(#99edf9, #e7fbff 60%, #b3e7ff);
+  box-shadow: inset 0 2px 8px white, 0 0 10px #89faffaa;
 }
 
 .question-text {
@@ -323,7 +240,7 @@ body {
   font-size: 16px;
   font-weight: 800;
   line-height: 1.28;
-  color: var(--ink-dark);
+  color: #062f53;
   white-space: pre-line;
 }
 
@@ -339,7 +256,7 @@ body {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  height: 48px;
+  height: clamp(46px, 6.6vh, 64px);
 }
 
 /* 3D Glossy Cartoon Option Cards */
@@ -349,26 +266,27 @@ body {
   align-items: center;
   gap: 8px;
   padding: 4px 10px;
-  height: 48px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
-  border: 2.5px solid #b45309;
+  height: clamp(46px, 6.6vh, 64px);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #dbf2ff 100%);
+  border: 1px solid #fff;
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.9),
-    0 3px 0 #78350f;
+    0 4px 6px #00396066;
   transition: opacity 0.2s ease, transform 0.15s ease, filter 0.2s ease;
   overflow: hidden;
 }
 
 .option-badge {
-  flex: 0 0 28px;
-  height: 28px;
+  flex: none;
+  aspect-ratio: 1;
+  height: min(90%, 42px);
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 900;
-  font-size: 14px;
+  font-size: clamp(14px, 1.2vw, 22px);
   color: #ffffff;
   border: 2px solid rgba(255, 255, 255, 0.85);
   box-shadow:
@@ -377,38 +295,18 @@ body {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-.option-a {
-  background: linear-gradient(180deg, #fff5f5 0%, #fee2e2 100%);
-  border-color: var(--opt-a);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 4px 0 var(--opt-a-dark);
-}
 .option-a .option-badge { background: linear-gradient(180deg, #f87171, var(--opt-a)); }
 
-.option-b {
-  background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
-  border-color: var(--opt-b);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 4px 0 var(--opt-b-dark);
-}
 .option-b .option-badge { background: linear-gradient(180deg, #fb923c, var(--opt-b)); }
 
-.option-c {
-  background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
-  border-color: var(--opt-c);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 4px 0 var(--opt-c-dark);
-}
 .option-c .option-badge { background: linear-gradient(180deg, #34d399, var(--opt-c)); }
 
-.option-d {
-  background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
-  border-color: var(--opt-d);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 4px 0 var(--opt-d-dark);
-}
 .option-d .option-badge { background: linear-gradient(180deg, #facc15, var(--opt-d)); }
 
 .option-text {
   font-size: 13.5px;
   font-weight: 800;
-  color: var(--ink-dark);
+  color: #062f53;
   line-height: 1.18;
   word-break: break-word;
   overflow: hidden;
@@ -2440,14 +2338,28 @@ body {
   }
 }
 
+@media (max-width: 1079px) {
+  .status-bar, .status-left, .status-right { gap: 7px; flex-wrap: wrap; }
+  .status-bar { font-size: 12px; }
+  .top-panel { min-height: 184px; }
+}
+@media (max-width: 800px) {
+  .status-left, .status-right { width: 100%; justify-content: space-between; }
+  .status-bar { gap: 3px; font-size: clamp(11px, 3vw, 14px); }
+  .top-panel { min-height: 200px; gap: 5px; }
+  .option-card { padding-inline: 5px; gap: 4px; border-radius: 12px; }
+  .question-box { padding-inline: 6px; border-radius: 14px; }
+  .option-badge { height: 24px; }
+}
 @media (max-width: 720px) {
   .top-panel {
-    flex: 0 0 clamp(205px, 31vh, 240px);
-    height: clamp(205px, 31vh, 240px);
-    min-height: clamp(205px, 31vh, 240px);
-    max-height: clamp(205px, 31vh, 240px);
+    flex: 0 0 clamp(238px, 31vh, 280px);
+    height: clamp(238px, 31vh, 280px);
+    min-height: clamp(238px, 31vh, 280px);
+    max-height: clamp(238px, 31vh, 280px);
   }
   .options-grid {
+    gap: 5px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     height: auto;
   }

@@ -5349,7 +5349,7 @@
       if (box && qEl) {
         const availH = box.clientHeight - 8;
         if (availH > 10) {
-          let size = 17;
+          let size = clamp(window.innerWidth * 0.016, 16, 28);
           const minSize = 9.5;
           qEl.style.fontSize = `${size}px`;
           qEl.style.lineHeight = "1.28";
@@ -5368,7 +5368,7 @@
           if (!textEl) return;
           const maxH = card.clientHeight - 8;
           if (maxH <= 10) return;
-          let size = 13.5;
+          let size = clamp(window.innerWidth * 0.013, 14, 23);
           const minSize = 9.5;
           textEl.style.fontSize = `${size}px`;
           textEl.style.lineHeight = "1.18";
@@ -5418,7 +5418,7 @@
 
     _renderStatus: function () {
       if (this.dom.progressText) {
-        this.dom.progressText.textContent = `Question ${this.currentIndex + 1} / ${this.questions.length}`;
+        this.dom.progressText.textContent = `Question ${this.currentIndex + 1}`;
       }
       this._renderTimer();
       if (this.dom.scoreText) {

@@ -2027,29 +2027,29 @@
         this.fishes.push(makeFish(null, laneIndex, true, xPos, species));
       });
 
-      // Spawn rare fast-swimming ✨ Mystery Golden Fish (blind-box reward, NO A/B/C/D letter!)
-      // Guaranteed on Q2 and Q5 so players experience it early, 45% chance on other questions
+      // Spawn ✨ Mystery Golden Fish frequently (guaranteed on Q1, Q2, Q4, Q6, Q8; 80% on others) at a fair speed!
       this.mysteryFish = null;
-      const shouldSpawnMystery = questionIndex === 1 || questionIndex === 4 || Math.random() < 0.45;
+      const shouldSpawnMystery =
+        questionIndex === 0 || questionIndex === 1 || questionIndex % 2 === 1 || Math.random() < 0.8;
       if (shouldSpawnMystery) {
         const mLane = Math.floor(Math.random() * 4);
         const mDir = Math.random() < 0.5 ? 1 : -1;
-        const mW = drawW * 1.15;
-        const mH = drawH * 1.15;
+        const mW = drawW * 1.22;
+        const mH = drawH * 1.22;
         this.mysteryFish = {
           kind: "mysteryFish",
           fishKey: "fishA",
           x: mDir > 0 ? margin : this.width - margin,
           y: lanes.top + lanes.height * (mLane + 0.5),
           baseY: lanes.top + lanes.height * (mLane + 0.5),
-          vx: (148 + Math.random() * 34) * mDir,
+          vx: (105 + Math.random() * 26) * mDir,
           dir: mDir,
           drawW: mW,
           drawH: mH,
-          radius: Math.min(mW * 0.30, 44),
+          radius: Math.min(mW * 0.34, 48),
           hangOffset: mW * 0.34,
-          waveAmp: 8,
-          waveFreq: 2.8,
+          waveAmp: 7,
+          waveFreq: 2.3,
           wavePhase: Math.random() * Math.PI * 2,
           animTime: 0,
           alive: true
@@ -2144,34 +2144,34 @@
     /** Starts a progressive rapid-tap Tug-of-War Reeling Battle when hooking the Mystery Golden Fish! */
     _startReelBattle(fish) {
       const qIdx = this.currentQuestionIndex || 0;
-      let tapsRequired = 11;
-      let pullBackRate = 0.16;
-      let maxDuration = 5.0;
+      let tapsRequired = 10;
+      let pullBackRate = 0.08;
+      let maxDuration = 5.5;
       let tierLabel = "WARM-UP";
       if (qIdx >= 6) {
-        tapsRequired = 30;
-        pullBackRate = 0.34;
-        maxDuration = 6.0;
-        tierLabel = "INSANE";
+        tapsRequired = 20;
+        pullBackRate = 0.2;
+        maxDuration = 6.5;
+        tierLabel = "PRO";
       } else if (qIdx >= 4) {
-        tapsRequired = 22;
-        pullBackRate = 0.28;
-        maxDuration = 5.5;
+        tapsRequired = 16;
+        pullBackRate = 0.16;
+        maxDuration = 6.0;
         tierLabel = "HARD";
       } else if (qIdx >= 2) {
-        tapsRequired = 16;
-        pullBackRate = 0.22;
-        maxDuration = 5.2;
+        tapsRequired = 13;
+        pullBackRate = 0.12;
+        maxDuration = 5.8;
         tierLabel = "FAST";
       }
 
       const rodMult = (this.equippedRod && this.equippedRod.retractMult) || 1;
-      const tapGain = (0.78 / tapsRequired) * rodMult;
+      const tapGain = (0.72 / tapsRequired) * rodMult;
 
       this.reelBattle = {
         fish,
         startLength: Math.max(this.hook.length, this.hook.baseLength + 80),
-        progress: 0.26,
+        progress: 0.32,
         tapGain,
         pullBackRate,
         t: 0,

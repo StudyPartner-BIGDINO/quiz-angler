@@ -2192,6 +2192,7 @@
       if (!b || this.hook.state !== "REEL_BATTLE") return false;
       b.taps += 1;
       b.progress = Math.min(1, b.progress + b.tapGain);
+      if (b.progress >= 1) b.won = true;
       b.tapPop = 1;
       this.screenShake = 6;
 
@@ -2822,6 +2823,20 @@
         const b = this.reelBattle;
         b.t += dt;
         b.tapPop = Math.max(0, b.tapPop - dt * 6);
+
+        // Check win BEFORE applying frame pullback so hitting 100% always wins immediately!
+        if (b.won || b.progress >= 1) {
+          const caught = b.fish;
+          this.reelBattle = null;
+          hook.caughtItem = null;
+          hook.length = hook.baseLength;
+          hook.state = "SWINGING";
+          this.sound && this.sound.stopReel();
+          this._updateHookOrigin();
+          this._resolveCaughtItem(caught);
+          return;
+        }
+
         b.progress = Math.max(0, b.progress - b.pullBackRate * dt);
 
         // Visually pull fish closer as progress climbs from 0 -> 1, with wild thrashing!
@@ -2835,17 +2850,7 @@
         b.fish.y = tip.y + d.y * b.fish.hangOffset + Math.cos(this.elapsedTime * 28) * 5;
         b.fish.animTime += dt * FISH.fps * 2.4;
 
-        if (b.progress >= 1) {
-          // Won the tug-of-war!
-          const caught = b.fish;
-          this.reelBattle = null;
-          hook.caughtItem = null;
-          hook.length = hook.baseLength;
-          hook.state = "SWINGING";
-          this.sound && this.sound.stopReel();
-          this._updateHookOrigin();
-          this._resolveCaughtItem(caught);
-        } else if ((b.t > 0.65 && b.progress <= 0.001) || b.t >= b.maxDuration) {
+        if ((b.t > 0.65 && b.progress <= 0.001) || b.t >= b.maxDuration) {
           // Golden fish broke free and escaped!
           const escX = b.fish.x;
           const escY = b.fish.y;
@@ -5105,7 +5110,8 @@
 
     _bindEvents: function () {
       if (this.dom.canvas) {
-        this.dom.canvas.onclick = () => {
+        this.dom.canvas.onpointerdown = (e) => {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
           this.sound.unlock();
           if (this.isRunning && !this.isPaused && this.engine) this.engine.launchHook();
         };

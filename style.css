@@ -930,10 +930,10 @@ body {
   background-size: 100% 100%;
   background-repeat: no-repeat;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
-  padding: 24px;
-  overflow: hidden;
+  padding: min(2vh, 12px) 0;
+  overflow: hidden auto;
   transition: opacity 0.45s ease, visibility 0.45s ease;
 }
 
@@ -1174,7 +1174,7 @@ body {
 .loading-card {
   position: relative;
   z-index: 2;
-  width: min(580px, 92vw);
+  width: min(840px, 96vw);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -1222,6 +1222,7 @@ body {
 }
 
 .loading-track-wrap {
+  max-width: 510px;
   position: relative;
   width: 100%;
   padding-top: 84px;
@@ -1301,30 +1302,113 @@ body {
   animation: startBtnPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
+.home-actions { width: 100%; }
+
 .home-sub-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(760px, 94vw);
+  margin-top: 14px;
+  gap: 10px;
 }
 
 .home-sub-btn {
-  padding: 9px 18px;
-  font-size: 13.5px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: #fff9d6;
+  line-height: 1.25;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: clamp(15px, 1.6vw, 21px);
+  text-shadow: 0 3px 0 #04395b, 0 0 6px #00294f;
+  border-radius: 20px;
 }
+.home-sub-btn:focus-visible { outline: 3px solid #fff5ab; }
+.home-sub-btn:nth-child(2) { --phase: -1s; }
+.home-sub-btn:nth-child(3) { --phase: -2s; }
+.home-sub-btn:nth-child(4) { --phase: -3s; }
 
-.inline-coin {
-  display: inline-block;
-  margin-left: 4px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: #fef08a;
-  border: 1.5px solid #b45309;
-  font-size: 12px;
-  color: #78350f;
+.item-art {
+  position: relative;
+  display: block;
+  width: min(100%, 23svh);
+  aspect-ratio: 1;
+  margin: auto;
+  background: radial-gradient(closest-side, #aaffff9c, #4beaff40 68%, transparent);
+  animation: itemBob 4s ease-in-out var(--phase, 0s) infinite;
+  transition: scale .22s, filter .22s;
 }
-
+.item-art img {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 6px 4px #00224688);
+}
+#home-tickets-btn img { transform: translate(2%, -2%) scale(1.13); }
+.item-art::before, .item-art::after {
+  content: "";
+  position: absolute;
+  top: 21%;
+  left: 5%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid #dcffffbb;
+  background: radial-gradient(circle at 30% 25%, white, transparent 34%, #69eaff55);
+}
+.item-art::after { left: 12%; top: 12%; width: 4px; height: 4px; }
+.item-count {
+  position: absolute;
+  top: 1%;
+  right: 2%;
+  min-width: 28px;
+  padding: 3px 8px;
+  border-radius: 30px;
+  border: 2px solid #ffe785;
+  background: linear-gradient(#126599, #053258);
+  box-shadow: 0 3px 5px #00284988;
+  color: white;
+  font-size: 14px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+#home-ticket-badge { background: linear-gradient(#ff6651, #b41f23); }
+.item-count.hidden { display: none; }
+.home-sub-btn:is(:hover, :focus-visible) .item-art {
+  scale: 1.09;
+  translate: 0 -6px;
+  filter: drop-shadow(0 0 14px #91ffff) brightness(1.12);
+}
+.home-sub-btn:active .item-art {
+  scale: 0.94;
+  translate: 0 3px;
+  transition-duration: .08s;
+}
+@keyframes itemBob { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .item-art { animation: none; transition: none; }
+}
+@media (max-width: 640px) {
+  .home-sub-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(86vw, 370px);
+    margin-top: 6px;
+  }
+  .item-art { width: min(100%, 19svh); }
+  .loading-card { padding: 14px 10px; gap: 8px; }
+  .loading-track-wrap { width: 84%; }
+}
+@media (max-height: 720px) {
+  .loading-card { padding-block: 10px; gap: 5px; }
+  .loading-title { font-size: 38px; }
+  .loading-track-wrap { padding-top: 65px; }
+  .loading-boat { scale: .78; transform-origin: top left; }
+  .home-sub-actions { row-gap: 4px; }
+}
+@media (max-width: 640px) and (max-height: 600px) {
+  .item-art { width: 17svh; }
+}
 .home-actions.hidden,
 .loading-percent.hidden {
   display: none;

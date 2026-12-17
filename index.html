@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiz Angler</title>
-  <link rel="stylesheet" href="style.css?v=41" />
+  <link rel="stylesheet" href="style.css?v=42" />
 </head>
 <body>
   <!-- Startup Home & Loading Overlay: Quiz Angler -->
@@ -50,10 +50,22 @@
       <div id="home-actions" class="home-actions hidden">
         <button id="start-game-btn" class="primary-btn start-game-btn">▶ Start Fishing!</button>
         <div class="home-sub-actions">
-          <button id="home-shop-btn" class="secondary-btn home-sub-btn">🛒 Shop <span id="home-coin-badge" class="inline-coin">🪙 0</span></button>
-          <button id="home-tickets-btn" class="secondary-btn home-sub-btn">🚨 Tickets <span id="home-ticket-badge" class="ticket-badge hidden">0</span></button>
-          <button id="home-fishpedia-btn" class="secondary-btn home-sub-btn">📖 Fishpedia</button>
-          <button id="home-tutorial-btn" class="secondary-btn home-sub-btn">❓ How to Play</button>
+          <button id="home-shop-btn" class="home-sub-btn">
+            <span class="item-art"><img src="PIC/menu-items/shop.png" alt="" /><span id="home-coin-badge" class="item-count">🪙 0</span></span>
+            Shop
+          </button>
+          <button id="home-tickets-btn" class="home-sub-btn">
+            <span class="item-art"><img src="PIC/menu-items/tickets.png" alt="Tickets" /><span id="home-ticket-badge" class="item-count hidden">0</span></span>
+            Tickets
+          </button>
+          <button id="home-fishpedia-btn" class="home-sub-btn">
+            <span class="item-art"><img src="PIC/menu-items/fishpedia.png" alt="" /></span>
+            Fishpedia
+          </button>
+          <button id="home-tutorial-btn" class="home-sub-btn">
+            <span class="item-art"><img src="PIC/menu-items/how-to-play.png" alt="" /></span>
+            How to Play
+          </button>
         </div>
       </div>
     </div>
@@ -345,6 +357,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=41"></script>
+  <script src="game.js?v=42"></script>
 </body>
 </html>

@@ -4376,7 +4376,7 @@
       [this.dom.homeTicketBadge, this.dom.resultTicketBadge].forEach((badge) => {
         if (!badge) return;
         badge.textContent = String(count);
-        badge.classList.toggle("hidden", count <= 0);
+        badge.classList.toggle("hidden", badge !== this.dom.homeTicketBadge && count <= 0);
       });
     },
 

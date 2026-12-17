@@ -624,6 +624,28 @@
       this._pauseBgmPlayback();
     }
 
+    /** Pause BGM without resetting playback position so resume continues seamlessly. */
+    pauseBgm() {
+      if (this.bgmTimer) {
+        clearInterval(this.bgmTimer);
+        this.bgmTimer = null;
+      }
+      if (this.customBgmEl && !this.customBgmEl.paused) {
+        this.customBgmEl.pause();
+      }
+    }
+
+    /** Resume BGM from the exact timestamp where pauseBgm() stopped it. */
+    resumeBgm() {
+      if (this.muted || !this.bgmRunning) return;
+      if (this.customBgmEl) {
+        this._syncCustomBgmRate();
+        if (this.customBgmEl.paused) this.customBgmEl.play().catch(() => {});
+        return;
+      }
+      this._startBgmPlayback();
+    }
+
     _pauseBgmPlayback() {
       if (this.bgmTimer) {
         clearInterval(this.bgmTimer);
@@ -4791,7 +4813,7 @@
       if (this.dom.btnMoveLeft) this.dom.btnMoveLeft.classList.remove("pressed");
       if (this.dom.btnMoveRight) this.dom.btnMoveRight.classList.remove("pressed");
       this._syncBoatDirection();
-      if (this.sound) this.sound._pauseBgmPlayback();
+      if (this.sound) this.sound.pauseBgm();
       if (this.dom.pauseModal) this.dom.pauseModal.classList.remove("hidden");
       this._syncPauseButton();
     },
@@ -4805,7 +4827,7 @@
       if (this.isRunning && !tutorialOpen) {
         this.isPaused = false;
         if (this.engine) this.engine.setPaused(false);
-        if (this.sound) this.sound._startBgmPlayback();
+        if (this.sound) this.sound.resumeBgm();
       }
     },
 

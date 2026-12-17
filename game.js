@@ -2141,28 +2141,47 @@
       return true;
     }
 
-    /** Starts a progressive rapid-tap Tug-of-War Reeling Battle when hooking the Mystery Golden Fish! */
+    /** Starts an alternating-pacing Tug-of-War Reeling Battle (Q1-Q2 Easy, Q3 Hard, Q4 Easy, Q5 Hard...) */
     _startReelBattle(fish) {
-      const qIdx = this.currentQuestionIndex || 0;
+      const qNum = (this.currentQuestionIndex || 0) + 1; // 1-based question number
       let tapsRequired = 10;
       let pullBackRate = 0.08;
       let maxDuration = 5.5;
-      let tierLabel = "WARM-UP";
-      if (qIdx >= 7) {
-        tapsRequired = 30;
-        pullBackRate = 0.30;
-        maxDuration = 6.0;
-        tierLabel = "INSANE";
-      } else if (qIdx >= 5) {
-        tapsRequired = 24;
-        pullBackRate = 0.25;
-        maxDuration = 5.6;
-        tierLabel = "EXPERT";
-      } else if (qIdx >= 2) {
+      let tierLabel = "EASY";
+
+      if (qNum <= 2) {
+        // Q1, Q2: Easy warm-up
+        tapsRequired = 10;
+        pullBackRate = 0.08;
+        maxDuration = 5.5;
+        tierLabel = "EASY";
+      } else if (qNum % 2 === 0 && qNum < 10) {
+        // Q4, Q6, Q8: Easy breather rounds (tension & release!)
+        tapsRequired = 11;
+        pullBackRate = 0.09;
+        maxDuration = 5.5;
+        tierLabel = "EASY";
+      } else if (qNum === 3) {
         tapsRequired = 18;
         pullBackRate = 0.19;
         maxDuration = 5.4;
         tierLabel = "HARD";
+      } else if (qNum === 5) {
+        tapsRequired = 21;
+        pullBackRate = 0.22;
+        maxDuration = 5.6;
+        tierLabel = "HARD";
+      } else if (qNum === 7) {
+        tapsRequired = 25;
+        pullBackRate = 0.26;
+        maxDuration = 5.8;
+        tierLabel = "EXPERT";
+      } else {
+        // Q9, Q10+ finale: Insane speed challenge!
+        tapsRequired = 30;
+        pullBackRate = 0.30;
+        maxDuration = 6.0;
+        tierLabel = "INSANE";
       }
 
       const rodMult = (this.equippedRod && this.equippedRod.retractMult) || 1;

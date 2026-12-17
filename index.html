@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiz Angler</title>
-  <link rel="stylesheet" href="style.css?v=33" />
+  <link rel="stylesheet" href="style.css?v=34" />
 </head>
 <body>
   <!-- Startup Home & Loading Overlay: Quiz Angler -->
@@ -206,75 +206,99 @@
     </div>
   </div>
 
-  <!-- End-of-Game Summary & Mistake Review Modal -->
-  <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div id="result-stars" class="result-stars">★★★</div>
-        <h2 id="result-title">Quiz Complete!</h2>
-        <div id="result-subtitle" class="result-subtitle">Time Used: 00:00</div>
+  <!-- End-of-Game Arcade Victory Dashboard Modal -->
+  <div id="result-modal" class="modal-backdrop victory-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="victory-card">
+      <div class="victory-hero">
+        <div class="victory-rays" aria-hidden="true"></div>
+        <div id="result-stars" class="victory-stars">★★★</div>
+        <h2 id="result-title" class="victory-title">Quiz Complete!</h2>
+        <div id="result-subtitle" class="victory-subtitle">Time Used: 00:00</div>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-label">Final Score</div>
-          <div id="result-score" class="stat-value">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Completed</div>
-          <div id="result-completed" class="stat-value">0 / 10</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">First-Try Accuracy</div>
-          <div id="result-accuracy" class="stat-value">0%</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Max Combo</div>
-          <div id="result-max-combo" class="stat-value">0</div>
-        </div>
-      </div>
+      <div class="victory-body">
+        <div class="victory-top-split">
+          <!-- Left: Big Score + Coins Vault + Compact Stats -->
+          <div class="victory-panel score-panel">
+            <div class="hero-metrics-row">
+              <div class="hero-metric score-metric">
+                <span class="hero-metric-label">FINAL SCORE</span>
+                <strong id="result-score" class="hero-metric-val">0</strong>
+              </div>
+              <div class="hero-metric coin-metric">
+                <span class="hero-metric-label">WALLET COINS</span>
+                <strong id="result-wallet" class="hero-metric-val">🪙 0</strong>
+              </div>
+            </div>
 
-      <div id="record-banner" class="record-banner hidden"></div>
-      <div id="coins-earned-banner" class="coins-earned-banner hidden"></div>
-      <div id="result-tickets-banner" class="result-tickets-banner hidden"></div>
-      <div id="next-boat-goal" class="next-boat-goal hidden"></div>
-      <div id="achievement-bar" class="achievement-bar hidden"></div>
+            <div id="coins-earned-banner" class="coin-breakdown-pill hidden"></div>
 
-      <div class="modal-actions">
-        <button id="result-shop-btn" class="secondary-btn">🛒 Shop</button>
-        <button id="result-tickets-btn" class="secondary-btn">🚨 Tickets <span id="result-ticket-badge" class="ticket-badge hidden">0</span></button>
-        <button id="result-fishpedia-btn" class="secondary-btn">📖 Fishpedia</button>
-        <button id="replay-btn" class="primary-btn">Play Again</button>
+            <div class="mini-stats-row">
+              <div class="mini-stat">
+                <span>Completed</span>
+                <strong id="result-completed">0 / 10</strong>
+              </div>
+              <div class="mini-stat">
+                <span>Accuracy</span>
+                <strong id="result-accuracy">0%</strong>
+              </div>
+              <div class="mini-stat">
+                <span>Max Combo</span>
+                <strong id="result-max-combo">0</strong>
+              </div>
+            </div>
+
+            <div id="record-banner" class="record-banner hidden"></div>
+          </div>
+
+          <!-- Right: Next Boat Showcase + Tickets Alert -->
+          <div class="victory-panel goal-panel">
+            <div id="next-boat-goal" class="next-boat-goal hidden"></div>
+            <div id="result-tickets-banner" class="result-tickets-banner hidden"></div>
+          </div>
+        </div>
+
+        <div id="achievement-bar" class="achievement-bar hidden"></div>
+
+        <div class="modal-actions victory-actions">
+          <button id="result-shop-btn" class="secondary-btn">🛒 Shop</button>
+          <button id="result-tickets-btn" class="secondary-btn">🚨 Tickets <span id="result-ticket-badge" class="ticket-badge hidden">0</span></button>
+          <button id="result-fishpedia-btn" class="secondary-btn">📖 Fishpedia</button>
+          <button id="replay-btn" class="primary-btn victory-play-btn">▶ Play Again</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 🚨 Fishing Tickets Center Modal (Clear Wrong Questions to Reclaim Coins + 50% Bonus!) -->
+  <!-- 🚨 Fishing Tickets Center Modal -->
   <div id="tickets-modal" class="modal-backdrop meta-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tickets-title">
-    <div class="modal-card meta-card">
-      <div class="modal-header meta-header-row">
+    <div class="modal-card meta-card tickets-center-card">
+      <div class="modal-header meta-header-row tickets-header">
         <div>
           <h2 id="tickets-title">🚨 Fishing Tickets</h2>
-          <div class="result-subtitle">Answer right to clear a ticket &amp; reclaim <strong>50 🪙 + 50% Bonus (75 🪙)</strong>!</div>
+          <div class="result-subtitle">1 Chance Only! Answer right for <strong>+75 🪙 (+50%)</strong> · Wrong = <strong>🔥 Ticket Burned!</strong></div>
         </div>
         <div class="shop-balance-pill">🪙 <strong id="tickets-coin-balance">0</strong></div>
       </div>
 
       <div id="tickets-list" class="tickets-list"></div>
 
-      <div id="ticket-quiz-view" class="ticket-quiz-view hidden">
-        <div class="ticket-quiz-header">
-          <span class="ticket-quiz-tag">🚨 CLEAR TICKET · REWARD +75 🪙</span>
-          <button id="ticket-quiz-back-btn" class="ticket-back-btn" type="button">← Back</button>
-        </div>
-        <div id="ticket-quiz-question" class="ticket-quiz-question"></div>
-        <div id="ticket-quiz-options" class="ticket-quiz-options"></div>
-        <div id="ticket-quiz-feedback" class="ticket-quiz-feedback hidden"></div>
-      </div>
-
       <div class="modal-actions">
         <button id="tickets-close-btn" class="primary-btn">Close Tickets</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ⚡ Pop-Out High-Contrast Spotlight Ticket Quiz Modal (One-Shot Clear or Burn!) -->
+  <div id="ticket-quiz-modal" class="modal-backdrop ticket-spotlight-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="ticket-spotlight-card">
+      <div class="ticket-spotlight-header">
+        <span class="ticket-quiz-tag">🚨 ONE-SHOT TICKET · WIN +75 🪙 OR 🔥 BURN</span>
+        <button id="ticket-quiz-back-btn" class="ticket-back-btn" type="button">✕ Cancel</button>
+      </div>
+      <div id="ticket-quiz-question" class="ticket-quiz-question"></div>
+      <div id="ticket-quiz-options" class="ticket-quiz-options"></div>
+      <div id="ticket-quiz-feedback" class="ticket-quiz-feedback hidden"></div>
     </div>
   </div>
 
@@ -321,6 +345,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=33"></script>
+  <script src="game.js?v=34"></script>
 </body>
 </html>

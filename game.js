@@ -4133,6 +4133,7 @@
       if (this.dom.homeCoinBadge) this.dom.homeCoinBadge.textContent = `🪙 ${this.coins}`;
       if (this.dom.shopCoinBalance) this.dom.shopCoinBalance.textContent = String(this.coins);
       if (this.dom.ticketsCoinBalance) this.dom.ticketsCoinBalance.textContent = String(this.coins);
+      if (this.dom.resultWallet) this.dom.resultWallet.textContent = `🪙 ${this.coins}`;
       if (pop && this.dom.coinPill) {
         this.dom.coinPill.classList.remove("pop");
         void this.dom.coinPill.offsetWidth;
@@ -4471,6 +4472,7 @@
         resultTitle: document.getElementById("result-title"),
         resultSubtitle: document.getElementById("result-subtitle"),
         resultScore: document.getElementById("result-score"),
+        resultWallet: document.getElementById("result-wallet"),
         resultCompleted: document.getElementById("result-completed"),
         resultAccuracy: document.getElementById("result-accuracy"),
         resultMaxCombo: document.getElementById("result-max-combo"),
@@ -4487,7 +4489,7 @@
         ticketsModal: document.getElementById("tickets-modal"),
         ticketsCoinBalance: document.getElementById("tickets-coin-balance"),
         ticketsList: document.getElementById("tickets-list"),
-        ticketQuizView: document.getElementById("ticket-quiz-view"),
+        ticketQuizModal: document.getElementById("ticket-quiz-modal"),
         ticketQuizBackBtn: document.getElementById("ticket-quiz-back-btn"),
         ticketQuizQuestion: document.getElementById("ticket-quiz-question"),
         ticketQuizOptions: document.getElementById("ticket-quiz-options"),
@@ -4697,14 +4699,24 @@
 
     openTickets: function () {
       this._activeTicketId = null;
+      if (this.dom.ticketQuizModal) this.dom.ticketQuizModal.classList.add("hidden");
       this._renderTickets();
       if (this.dom.ticketsModal) this.dom.ticketsModal.classList.remove("hidden");
     },
 
     closeTickets: function () {
       this._activeTicketId = null;
+      if (this.dom.ticketQuizModal) this.dom.ticketQuizModal.classList.add("hidden");
       if (this.dom.ticketsModal) this.dom.ticketsModal.classList.add("hidden");
       this._renderTicketsBadge();
+      this._renderNextBoatGoal();
+    },
+
+    _closeTicketQuizModal: function () {
+      this._activeTicketId = null;
+      this._activeTicketShuffled = null;
+      if (this.dom.ticketQuizModal) this.dom.ticketQuizModal.classList.add("hidden");
+      this._renderTickets();
       this._renderNextBoatGoal();
     },
 
@@ -4712,17 +4724,8 @@
       this._renderCoinsUI(false);
       this._renderTicketsBadge();
       const listEl = this.dom.ticketsList;
-      const quizEl = this.dom.ticketQuizView;
-      if (!listEl || !quizEl) return;
+      if (!listEl) return;
 
-      if (this._activeTicketId) {
-        listEl.classList.add("hidden");
-        quizEl.classList.remove("hidden");
-        return;
-      }
-
-      quizEl.classList.add("hidden");
-      listEl.classList.remove("hidden");
       listEl.innerHTML = "";
 
       if (!this.tickets || this.tickets.length === 0) {
@@ -4747,7 +4750,7 @@
         body.innerHTML = `
           <div class="ticket-card-meta">
             <span class="ticket-id-tag">🚨 TICKET #${idx + 1}</span>
-            <span class="ticket-fine-tag">Locked Fine: ${fine} 🪙 · Clear Reward: +${reward} 🪙 (+50%)</span>
+            <span class="ticket-fine-tag">1 Chance · Win +${reward} 🪙 (+50%) or 🔥 Burn ${fine} 🪙</span>
           </div>
           <div class="ticket-card-q">${this._escapeHtml(ticket.question).replace(/\n/g, " ")}</div>
         `;
@@ -4757,7 +4760,6 @@
         btn.className = "ticket-clear-btn";
         btn.textContent = `📝 Clear (+${reward} 🪙)`;
         btn.onclick = () => {
-          this.sound.unlock();
           this._startTicketQuiz(ticket.id);
         };
 
@@ -4792,58 +4794,58 @@
           btn.dataset.letter = letter;
           btn.innerHTML = `<span class="mini-badge opt-${letter.toLowerCase()}">${letter}</span><span>${this._escapeHtml(shuffledQ.options[letter] || "")}</span>`;
           btn.onclick = () => {
-            this.sound.unlock();
             this._answerTicketQuiz(letter, btn);
           };
           optWrap.appendChild(btn);
         });
       }
-      this._renderTickets();
+      if (this.dom.ticketQuizModal) {
+        this.dom.ticketQuizModal.classList.remove("hidden");
+      }
     },
 
+    /** One-shot ticket quiz (SILENT — no sound effects): Right = +75 Coins, Wrong = Ticket & 50 Coins BURNED! */
     _answerTicketQuiz: function (letter, btnEl) {
       const q = this._activeTicketShuffled;
       if (!q) return;
       const fb = this.dom.ticketQuizFeedback;
+      const idx = this.tickets.findIndex((t) => t.id === q.id);
+      const fine = (idx >= 0 && this.tickets[idx].fine) || 50;
+      const reward = Math.round(fine * 1.5); // 50 refund + 25 (+50% bonus) = 75 Coins!
+
+      // Lock all 4 buttons immediately (strictly 1 chance only!)
+      if (this.dom.ticketQuizOptions) {
+        this.dom.ticketQuizOptions.querySelectorAll("button").forEach((b) => {
+          b.disabled = true;
+          if (b.dataset.letter === q.answer) b.classList.add("opt-right");
+        });
+      }
+
+      // Remove the ticket in BOTH cases (either cleared for +75 or burned forever!)
+      if (idx >= 0) this.tickets.splice(idx, 1);
 
       if (letter === q.answer) {
-        const idx = this.tickets.findIndex((t) => t.id === q.id);
-        const fine = (idx >= 0 && this.tickets[idx].fine) || 50;
-        const reward = Math.round(fine * 1.5); // 50 refund + 25 (+50% bonus) = 75 Coins!
-        if (idx >= 0) this.tickets.splice(idx, 1);
-
         this.coins += reward;
         this._saveProfile();
         this._renderCoinsUI(true);
         this._renderTicketsBadge();
-        this.sound.playCombo(4);
 
-        if (btnEl) btnEl.classList.add("opt-right");
-        if (this.dom.ticketQuizOptions) {
-          this.dom.ticketQuizOptions.querySelectorAll("button").forEach((b) => { b.disabled = true; });
-        }
         if (fb) {
           fb.className = "ticket-quiz-feedback ok";
-          fb.textContent = `✅ TICKET CLEARED! Refunded ${fine} 🪙 + ${reward - fine} 🪙 (+50% Study Bonus) = +${reward} 🪙!`;
+          fb.textContent = `✅ TICKET CLEARED! Reclaimed ${fine} 🪙 + ${reward - fine} 🪙 (+50% Bonus) = +${reward} 🪙!`;
         }
-        setTimeout(() => {
-          this._activeTicketId = null;
-          this._activeTicketShuffled = null;
-          this._renderTickets();
-          this._renderNextBoatGoal();
-        }, 1200);
+        setTimeout(() => this._closeTicketQuizModal(), 1250);
       } else {
-        this.sound.playWrong();
-        if (btnEl) {
-          btnEl.classList.add("opt-wrong");
-          btnEl.disabled = true;
-        }
+        this._saveProfile();
+        this._renderTicketsBadge();
+        if (btnEl) btnEl.classList.add("opt-wrong");
+
+        const correctText = `${q.answer}. ${(q.options && q.options[q.answer]) || ""}`;
         if (fb) {
-          fb.className = "ticket-quiz-feedback hint";
-          fb.textContent = q.explanation
-            ? `💡 Hint: ${q.explanation} — Try picking the right answer!`
-            : `Not quite! Try another option to clear this ticket.`;
+          fb.className = "ticket-quiz-feedback burned";
+          fb.textContent = `🔥 TICKET BURNED! Your ${fine} 🪙 fine is lost! (Correct Answer: ${correctText})`;
         }
+        setTimeout(() => this._closeTicketQuizModal(), 2000);
       }
     },
 
@@ -4946,11 +4948,7 @@
         this.dom.ticketsCloseBtn.onclick = () => this.closeTickets();
       }
       if (this.dom.ticketQuizBackBtn) {
-        this.dom.ticketQuizBackBtn.onclick = () => {
-          this._activeTicketId = null;
-          this._activeTicketShuffled = null;
-          this._renderTickets();
-        };
+        this.dom.ticketQuizBackBtn.onclick = () => this._closeTicketQuizModal();
       }
       if (this.dom.shopTabBoats) {
         this.dom.shopTabBoats.onclick = () => { this._shopTab = "boats"; this._renderShop(); };
@@ -5622,6 +5620,7 @@
         }
       }
 
+      this._renderCoinsUI(false);
       this._renderNextBoatGoal();
       this._renderTicketsBadge();
 

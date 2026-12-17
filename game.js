@@ -2148,21 +2148,21 @@
       let pullBackRate = 0.08;
       let maxDuration = 5.5;
       let tierLabel = "WARM-UP";
-      if (qIdx >= 6) {
-        tapsRequired = 20;
-        pullBackRate = 0.2;
-        maxDuration = 6.5;
-        tierLabel = "PRO";
-      } else if (qIdx >= 4) {
-        tapsRequired = 16;
-        pullBackRate = 0.16;
+      if (qIdx >= 7) {
+        tapsRequired = 30;
+        pullBackRate = 0.30;
         maxDuration = 6.0;
-        tierLabel = "HARD";
+        tierLabel = "INSANE";
+      } else if (qIdx >= 5) {
+        tapsRequired = 24;
+        pullBackRate = 0.25;
+        maxDuration = 5.6;
+        tierLabel = "EXPERT";
       } else if (qIdx >= 2) {
-        tapsRequired = 13;
-        pullBackRate = 0.12;
-        maxDuration = 5.8;
-        tierLabel = "FAST";
+        tapsRequired = 18;
+        pullBackRate = 0.19;
+        maxDuration = 5.4;
+        tierLabel = "HARD";
       }
 
       const rodMult = (this.equippedRod && this.equippedRod.retractMult) || 1;
